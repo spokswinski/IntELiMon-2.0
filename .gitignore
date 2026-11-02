@@ -1,0 +1,16 @@
+# Scan data and derived rasters/point clouds stay out of git
+*.ptx
+*.e57
+*.las
+*.laz
+*.tif
+*.tiff
+*.rds
+*.RData
+.Rhistory
+.Rproj.user/
+__pycache__/
+.venv/
+benchmarks/results/*
+!benchmarks/results/*.csv
+.claude/settings.local.json
