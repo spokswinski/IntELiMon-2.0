@@ -1,0 +1,138 @@
+step,label,secs,r_heap_mb
+1,inputPtx <- file,0.0,270
+2,"filename <- substring(inputPtx, 0, characters)",0.0,270
+3,"ptxToLas(inputPtx, tempPath, lhead, clipRadius)",4.536,2693
+4,las <- readLAS(tempPath),1.214,668
+5,"mycsf <- csf(TRUE, 0.5, 0.25, time_step = 0.65)",0.015,635
+6,"lasCls <- classify_ground(las, mycsf)",0.571,1355
+7,"dtm = rasterize_terrain(lasCls, res = 0.25, pkg = ""terra"")",3.955,1471
+8,"writeRaster(dtm, filename = file.path(outDir, ""dtm"", paste0(filename, ""_dtm.tif""",0.026,716
+9,"writeLAS(las, file.path(outDir, ""las"", paste0(filename, "".las"")))",0.886,714
+10,"vcount <- boxcount(lasCls, length)",5.876,1455
+11,dimension <- lm(log10(vcount) ~ log10(1/(vsize))),0.005,715
+12,fDim <- as.numeric(dimension$coefficients[2]),0.0,714
+13,fInt <- as.numeric(dimension$coefficients[1]),0.0,714
+14,"dimensioanlity <- data.frame(fDim, fInt)",0.0,714
+15,lasCls <- nnFilter2(lasCls),5.181,1456
+16,"las_norm = tlsNormalize(lasCls, min_res = 0.5, keep_ground = T)",0.7,1446
+17,"las_norm <- filter_poi(las_norm, Z >= 0L)",0.616,1687
+18,"thin = tlsSample(las_norm, smp.voxelize(0.02))",1.397,1981
+19,rm(las),0.0,1480
+20,gc(),0.177,1095
+21,"metricsOut <- heightBinMetrics(las_norm, circleRad = clipRadius, b1, b2, b3, b4,",5.027,3474
+22,"metricsOut <- bind_cols(metricsOut, dimensioanlity)",0.0,1096
+23,"dat <- fread(file.path(inDir, inputPtx), skip = 10, header = FALSE)",0.287,2070
+24,"colnames(dat)[1:4] <- c(""x"", ""y"", ""z"", ""Intensity"")",0.0,2070
+25,per_gap <- perGapFunc(dat),0.253,2751
+26,"header_info <- ptx.header(file.path(inDir, inputPtx))",0.012,2071
+27,"metricsOut <- bind_cols(metricsOut, per_gap)",0.0,2070
+28,dat2 <- getDist(dat),5.055,5134
+29,rm(dat),0.0,3921
+30,gc(),0.52,2947
+31,"radii <- seq(1, binMax, by = binRes)",0.0,2947
+32,"dat3 <- binRad(dat2, radii)",15.139,9699
+33,rm(dat2),0.0,6975
+34,gc(),0.485,6975
+35,"rast_stack <- toRast(dat3, header_info, agg_factor = 10, radii)",18.952,16248
+36,rm(dat3),0.0,6975
+37,gc(),0.189,1160
+38,"prop_out <- toProportions(rast_stack, radii)",1.665,1884
+39,rm(rast_stack),0.0,1161
+40,gc(),0.199,1161
+41,"sph_summary <- summarizeSpheres(prop_out, dtm, radii, spacing, clipRadius, h1, h",5.734,3191
+42,"metricsOut <- bind_cols(metricsOut, sph_summary)",0.0,1162
+43,"voxmetrics = toMetrics(thin, ""vox_"")",0.424,1527
+44,"metricsOut <- bind_cols(metricsOut, voxmetrics)",0.0,1162
+45,"chm <- rasterize_canopy(thin, res = 0.5, p2r(0.7))",0.415,1251
+46,chmNa_count <- sum(is.na(values(chm))),0.001,1165
+47,chmScanarea <- 3600 - chmNa_count,0.0,1164
+48,"writeRaster(chm, filename = file.path(outDir, ""chm"", paste0(filename, ""_chm.tif""",0.062,1189
+49,all_metrics = fastPointMetrics.available(),0.011,1165
+50,"my_metrics = all_metrics[c(16, 11)]",0.0,1164
+51,"Stems = fastPointMetrics(thin, ptm.knn(25), my_metrics)",27.637,3774
+52,"tlsfilter <- filter_poi(Stems, Verticality > 80, Verticality < 95)",0.15,1844
+53,"tlsfilter <- filter_poi(tlsfilter, Eigentropy < 0.03)",0.043,1675
+54,"map = treeMap(tlsfilter, map.hough(min_h = 2, max_h = 4, min_votes = 1), merge =",0.448,1975
+55,rm(Stems),0.0,1556
+56,gc(),0.186,1315
+57,if (object.size(map) > 20000L) {,8.204,5204
+58,rm(map),0.0,1688
+59,gc(),0.194,1662
+60,if (max(thin$Z) > 2L) {,1.482,3038
+61,"ground <- filter_poi(lasCls, Classification == 2L)",0.589,2542
+62,"dtmn = tlsSample(ground, smp.voxelize(1))",0.097,2114
+63,"dtm2 = rasterize_density(dtmn, res = 1)",0.013,1797
+64,unoccl <- values(dtm2),0.001,1787
+65,NAs <- sum(unoccl == 0),0.0,1786
+66,nonocarea <- 900 - NAs,0.0,1786
+67,"rm(ground, dtmn, dtm2, thin, lasCls)",0.0,1786
+68,gc(),0.195,1102
+69,TBA = sum(inv$BasalA),0.0,1102
+70,Basalarea = TBA/(0.000247105 * nonocarea),0.0,1102
+71,MeanTH <- mean(inv$H),0.0,1102
+72,MDBH <- mean(inv$DBH),0.0,1102
+73,TreesN <- length(inv$TreeID),0.0,1102
+74,MaxTH <- max(inv$H),0.0,1102
+75,SDHT <- sd(inv$H),0.0,1102
+76,area_acres <- nonocarea/4046.86,0.0,1102
+77,StemsPacre <- TreesN/area_acres,0.0,1102
+78,"las_norm@data[Stem == T, `:=`(Classification, 20)]",0.041,1175
+79,"justfuels <- filter_poi(las_norm, Classification < 18)",0.445,2716
+80,"thin2 <- tlsSample(justfuels, smp.voxelize(0.1))",0.372,2499
+81,"GCvol <- length(filter_poi(thin2, Z > 0 & Z <= 1)$Z)/10/nonocarea",0.016,1784
+82,"USvol <- length(filter_poi(thin2, Z > 1 & Z <= 3)$Z)/10/nonocarea",0.013,1781
+83,"MSvol <- length(filter_poi(thin2, Z > 3 & Z <= 9)$Z)/10/nonocarea",0.022,1799
+84,"OSvol <- length(filter_poi(thin2, Z > 9 & Z <= bMax)$Z)/10/nonocarea",0.019,1800
+85,"treefuels <- filter_poi(thin2, Z > 1L)",0.026,1827
+86,"CBH <- quantile(treefuels$Z, 0.25)",0.003,1774
+87,chm[chm < CBH] <- 0,0.003,1774
+88,chm[chm > CBH] <- 1,0.003,1774
+89,"cover <- sum(values(chm), na.rm = TRUE)",0.001,1772
+90,canopyCover <- cover/chmScanarea,0.0,1771
+91,"rm(las_norm, thin2, chm)",0.0,1771
+92,gc(),0.198,1010
+93,"fem <- data.frame(TBA, Basalarea, MeanTH, MDBH, TreesN, MaxTH, SDHT, nonocarea, ",0.001,1011
+94,"metricsOut <- bind_cols(metricsOut, fem)",0.0,1010
+95,"write.csv(inv, file.path(outDir, ""Inventory"", paste0(filename, ""_inv.csv"")))",0.005,1010
+96,"veght0to3m <- filter_poi(justfuels, Z > 0L, Z < 3L)",0.3,2097
+97,"fuelmetrics = toMetrics(veght0to3m, ""fuel0_3"")",0.301,1662
+98,"metricsOut <- bind_cols(metricsOut, fuelmetrics)",0.0,1302
+99,rm(justfuels),0.0,1302
+100,gc(),0.198,722
+101,"my_metrics2 = all_metrics[c(6, 7, 17, 16, 22)]",0.0,722
+102,"veght0to3m = fastPointMetrics(veght0to3m, ptm.knn(25), my_metrics2)",30.333,3677
+103,"veght0to3m <- filter_poi(veght0to3m, Verticality < 80)",0.279,1344
+104,"veght0to3m <- filter_poi(veght0to3m, ZRange < 0.3)",0.092,924
+105,"vegrast <- grid_canopy(veght0to3m, res = 0.5, p2r(0.2))",0.15,616
+106,col2 <- pastel.colors(200),0.013,574
+107,"ker <- matrix(1, 3, 3)",0.0,574
+108,"vegrast <- raster::focal(vegrast, w = ker, fun = mean, na.rm = TRUE)",0.017,584
+109,"ttops <- find_trees(vegrast, lmf(3, hmin = 1.3, shape = c(""circular"")))",0.016,581
+110,"veght2 <- try(segment_trees(veght0to3m, silva2016(vegrast, ttops)))",0.114,740
+111,"veght2@data[treeID < 200, `:=`(Classification, 21)]",0.005,594
+112,"shrubs <- filter_poi(veght2, Z > 0L, Classification == 21L)",0.091,898
+113,"shrubmetrics = toMetrics(shrubs, ""shrubs_"")",0.076,794
+114,"metricsOut <- bind_cols(metricsOut, shrubmetrics)",0.0,693
+115,rm(veght0to3m),0.0,693
+116,gc(),0.198,693
+117,if (shrubmetrics$shrubs_l1_cnt > 100L) {,0.242,836
+118,"write.csv(shrubinv, file.path(outDir, ""Shrubs"", paste0(filename, "".csv"")))",0.002,694
+119,"SFM <- data.frame(ShrubsN, shrubArea, scaledShrubArea, MeanSH, MeanSA, MaxSH, SD",0.001,695
+120,"metricsOut <- bind_cols(metricsOut, SFM)",0.0,694
+121,"fuelht <- filter_poi(veght2, Z > 0L, Classification < 21L, Z < 3L)",0.064,909
+122,"finemetrics = toMetrics(fuelht, ""fine_"")",0.028,769
+123,"metricsOut <- bind_cols(metricsOut, finemetrics)",0.0,734
+124,rm(veght2),0.0,734
+125,gc(),0.192,584
+126,"lin2 <- filter_poi(fuelht, Linearity > 0.8)",0.012,619
+127,"hr0_10_metrics = toMetrics(lin2, ""hr0_10_"")",0.002,588
+128,"metricsOut <- bind_cols(metricsOut, hr0_10_metrics)",0.0,586
+129,"CWD <- filter_poi(fuelht, Linearity < 0.5)",0.034,656
+130,"CWD <- filter_poi(CWD, Planarity > 0.47)",0.02,655
+131,"CWD <- filter_poi(CWD, EigenRatio2d < 0.4)",0.011,622
+132,"CWD <- filter_poi(CWD, Verticality < 68)",0.006,597
+133,CWD <- nnFilter3(CWD),0.022,605
+134,"hr100_1000_metrics = toMetrics(CWD, ""hr100_1000_"")",0.001,588
+135,"metricsOut <- bind_cols(metricsOut, hr100_1000_metrics)",0.0,587
+136,"metricsOut <- metricsOut %>% replace(is.na(.), 0)",0.0,587
+137,"write.csv(metricsOut, file.path(outDir, ""metrics"", paste0(filename, ""_metrics.cs",0.002,587
