@@ -1,0 +1,22 @@
+Metric,Scan Division,Description
+sv_{s}_volume_m3,Stratum,Voxel volume in the stratum after leaving out ground voxels (m3)
+sv_{s}_ground_excluded_per,Stratum,Percent of stratum volume left out because the voxel can reach the terrain
+sv_{s}_unobserved_per,Stratum,Percent of remaining volume with fewer than 5 pulses entering; 100 if the stratum has no volume
+sv_{s}_empty_per,Stratum,Percent of remaining volume that is observed with no hits
+sv_{s}_occupied_per,Stratum,Percent of remaining volume that is observed with at least one hit
+sv_{s}_p_mn,Stratum,Mean intercept proportion (0-1) of observed voxels including those with no hits
+sv_{s}_prop_mn,Stratum,Mean intercept proportion (0-1) of observed voxels with hits
+sv_{s}_prop_sd,Stratum,Standard deviation of intercept proportion of observed voxels with hits
+sv_{s}_prop_sk,Stratum,Skewness of intercept proportion of observed voxels with hits
+sv_{s}_prop_ku,Stratum,Excess kurtosis of intercept proportion of observed voxels with hits
+sv_{s}_pad_mn,Stratum,Mean plant area density of observed voxels (m2/m3); not validated
+sv_{s}_pai,Stratum,Plant area index summed over 0.5 m layers (m2/m2); not validated
+sv_{s}_ci_width,Stratum,Mean width of the 95% credible interval on intercept proportion for observed voxels; 1 if none are observed
+sv_{s}_entering_median,Stratum,Median pulses entering observed voxels
+pl_max_distance,Entire scan,Farthest return in the scan (m)
+pl_{b}_ret_mean,All polar bands,Mean length of rays with returns; the farthest return in the scan if the band has under 0.1% returns (m)
+pl_{b}_ret_sd,All polar bands,Standard deviation of length of rays with returns; 0 if the band has under 0.1% returns (m)
+pl_{b}_ret_mode,All polar bands,Most common length of rays with returns at 0.1 m resolution; the farthest return in the scan if the band has under 0.1% returns (m)
+pl_{b}_ret_min,All polar bands,Shortest ray with a return; the farthest return in the scan if the band has under 0.1% returns (m)
+pl_{b}_ret_max,All polar bands,Longest ray with a return; the farthest return in the scan if the band has under 0.1% returns (m)
+pl_{b}_return_per,Polar bands 0-30 to 90-120,Percent of rays with returns
