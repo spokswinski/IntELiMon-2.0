@@ -14,7 +14,7 @@ processing, and paths to predictive modeling.
 | Path | Contents |
 |---|---|
 | `legacy/` | Unmodified `IntELiMon_1_2_0_home_version.R`, the starting point and comparison baseline |
-| `docs/` | 1.x metric descriptions |
+| `docs/` | [Roadmap](docs/ROADMAP.md) and 1.x metric descriptions |
 | `benchmarks/` | Per-step timing of the legacy pipeline on real scans |
 
 Scan data (`.ptx`, `.las`, `.tif`) is not stored in this repository.

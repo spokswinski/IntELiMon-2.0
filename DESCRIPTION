@@ -1,0 +1,25 @@
+Package: IntELiMon
+Type: Package
+Title: Terrestrial Lidar Fuels Monitoring Metrics
+Version: 2.0.0.9000
+Authors@R: person("Scott", "Pokswinski", role = c("aut", "cre"),
+    email = "spokswinski@newmexicoconsortium.org")
+Description: Development version of IntELiMon 2.0. Computes spherical voxel products and plot metrics
+    from single-scan terrestrial lidar PTX files.
+License: Not yet chosen, see docs/ROADMAP.md
+Encoding: UTF-8
+Imports:
+    data.table,
+    e1071,
+    lidR,
+    Morpho,
+    nabor,
+    Rcpp,
+    rlas,
+    terra
+LinkingTo:
+    Rcpp
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 8.0.0

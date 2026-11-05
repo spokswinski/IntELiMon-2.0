@@ -14,3 +14,9 @@ __pycache__/
 benchmarks/results/*
 !benchmarks/results/*.csv
 .claude/settings.local.json
+# EROS production code archives stay out of this repository
+*.zip
+# Compiled package objects
+src/*.o
+src/*.so
+src/*.dll

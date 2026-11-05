@@ -1,0 +1,6 @@
+^legacy$
+^benchmarks$
+^docs$
+^VERSION$
+^README\.md$
+\.zip$
