@@ -3,7 +3,9 @@
 #
 # Usage: Rscript benchmarks/unoccluded_area.R <field_dir> <out.csv> <IntELiMon_1_2_1.R> <production_helpers.R>
 
-suppressMessages({library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra)})
+suppressMessages({
+  library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra)
+})
 args <- commandArgs(trailingOnly = TRUE)
 source(args[4])
 radius <- 15
@@ -26,7 +28,8 @@ rows <- lapply(Sys.glob(file.path(args[1], "*", "ptx", "*.ptx")), function(ptx) 
     scan = sub("\\.ptx$", "", basename(ptx)), plot = as.integer(strsplit(basename(ptx), "_")[[1]][2]),
     nonocarea = 900 - sum(values == 0, na.rm = TRUE), raster_cells = length(values), zero_cells = sum(values == 0, na.rm = TRUE),
     na_cells = sum(is.na(values)), ground_cells_15m = sum(has_ground & dist <= 15), circle_cells_15m = sum(dist <= 15),
-    ground_cells_10m = sum(has_ground & dist <= 10), circle_cells_10m = sum(dist <= 10))
+    ground_cells_10m = sum(has_ground & dist <= 10), circle_cells_10m = sum(dist <= 10)
+  )
   cat(out$scan, out$nonocarea, out$ground_cells_15m, out$ground_cells_10m, "of", out$circle_cells_10m, "\n")
   rm(las, ground, thin, rnn); invisible(gc())
   out

@@ -77,6 +77,8 @@ s <- out[, c("current", "backward", "ridge")]
 print(round(sapply(s, stats::quantile, c(0.1, 0.25, 0.5, 0.75, 0.9)), 3))
 print(rbind(under_0 = colSums(s < 0), under_0.5 = colSums(s < 0.5), at_least_0.7 = colSums(s >= 0.7)))
 best <- pmax(out$backward, out$ridge)
-cat("better than current: backward", sum(out$backward > out$current), " ridge", sum(out$ridge > out$current), "of", nrow(out), "\n")
-cat("median change: backward", round(stats::median(out$backward - out$current), 3), " ridge", round(stats::median(out$ridge - out$current), 3), "\n")
+cat("better than current: backward", sum(out$backward > out$current), " ridge", sum(out$ridge > out$current), "of", nrow(out),
+    "\n")
+cat("median change: backward", round(stats::median(out$backward - out$current), 3), " ridge",
+    round(stats::median(out$ridge - out$current), 3), "\n")
 cat("predictors: current median", stats::median(out$predictors), " backward median", stats::median(out$backward_predictors), "\n")

@@ -21,10 +21,10 @@ rows <- lapply(args[-1], function(path) {
   limit <- noise_threshold(range)
   adaptive <- dist[, 3] < limit
   support <- dist[, 6] < limit
-  out <- data.table(band = cut(range, breaks, right = FALSE), fixed, adaptive, support)[, .(
-    points = .N, removed_fixed = sum(!fixed), removed_adaptive = sum(!adaptive),
-    rescued = sum(adaptive & !fixed), newly_removed = sum(fixed & !adaptive),
-    rescued_with_support = sum(adaptive & !fixed & support)), by = band][order(band)]
+  out <- data.table(band = cut(range, breaks, right = FALSE), fixed, adaptive, support)
+  out <- out[, .(points = .N, removed_fixed = sum(!fixed), removed_adaptive = sum(!adaptive), rescued = sum(adaptive & !fixed),
+                 newly_removed = sum(fixed & !adaptive), rescued_with_support = sum(adaptive & !fixed & support)),
+             by = band][order(band)]
   out[, `:=`(scan = basename(path), max_z_fixed = max(xyz[fixed, 3]), max_z_adaptive = max(xyz[adaptive, 3]),
              knn_secs = secs)]
   out

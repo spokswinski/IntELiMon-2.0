@@ -42,7 +42,8 @@ for (k in seq(2, length(args), by = 2)) {
       true_beyond_plot_per = mean(d$true_horizontal > 15) * 100,
       hit_voxels_per = mean(d$has_hits) * 100,
       prop_near_ground_per = sum(prop[abs(d$true_hag) <= 0.5]) / max(sum(prop), 1e-9) * 100,
-      prop_above_2m_per = sum(prop[d$true_hag > 2]) / max(sum(prop), 1e-9) * 100)
+      prop_above_2m_per = sum(prop[d$true_hag > 2]) / max(sum(prop), 1e-9) * 100
+    )
   }
   bounds <- data.table(stratum = paste0("l", 1:5), lo = c(0, 0.5, 1, 1.5, 2), hi = c(0.5, 1, 1.5, 2, 40))
   g <- bounds[g, on = "stratum"]

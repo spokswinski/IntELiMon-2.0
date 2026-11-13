@@ -25,6 +25,7 @@ for (d in grep(filter, list.dirs(args[1], recursive = FALSE), value = TRUE)) {
     t0 <- Sys.time()
     diagram <- alphaComplexDiag(as.matrix(x), maxdimension = 2)$diagram
     fwrite(data.table(dimension = diagram[, 1], birth = diagram[, 2], death = diagram[, 3]), out)
-    cat(sprintf("%s %s %d points %.0f s, %d not finite\n", scan, cloud, nrow(x), as.numeric(difftime(Sys.time(), t0, units = "secs")), sum(!is.finite(diagram[, 3]))))
+    cat(sprintf("%s %s %d points %.0f s, %d not finite\n", scan, cloud, nrow(x),
+                as.numeric(difftime(Sys.time(), t0, units = "secs")), sum(!is.finite(diagram[, 3]))))
   }
 }

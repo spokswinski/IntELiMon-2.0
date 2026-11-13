@@ -48,7 +48,8 @@ draw_stem <- function(s) {
 
 for (start in seq(1, nrow(sample), by = per_sheet)) {
   rows <- sample[start:min(start + per_sheet - 1, nrow(sample)), ]
-  grDevices::png(file.path(args[3], sprintf("sheet_%02d.png", (start - 1) / per_sheet + 1)), width = 1800, height = 1500, res = 110)
+  grDevices::png(file.path(args[3], sprintf("sheet_%02d.png", (start - 1) / per_sheet + 1)), width = 1800, height = 1500,
+                 res = 110)
   graphics::par(mfrow = c(3, 6), mar = c(3, 3, 2, 0.5), mgp = c(1.8, 0.5, 0))
   for (i in seq_len(nrow(rows))) draw_stem(rows[i, ])
   grDevices::dev.off()

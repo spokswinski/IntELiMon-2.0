@@ -72,7 +72,8 @@ for (id in names(variants)) {
   results[[id]] <- r
   write.csv(do.call(rbind, lapply(results, `[[`, "summary")), file.path(out_dir, "summary.csv"), row.names = FALSE)
   write.csv(data.table::rbindlist(lapply(results, `[[`, "dbh"), fill = TRUE), file.path(out_dir, "dbh.csv"), row.names = FALSE)
-  write.csv(data.table::rbindlist(lapply(results, `[[`, "trees"), fill = TRUE), file.path(out_dir, "trees.csv"), row.names = FALSE)
+  write.csv(data.table::rbindlist(lapply(results, `[[`, "trees"), fill = TRUE), file.path(out_dir, "trees.csv"),
+            row.names = FALSE)
   times_df <- data.frame(variant = id, stage = ls(times), secs = unlist(mget(ls(times), envir = times)))
   write.table(times_df, file.path(out_dir, "times.csv"), sep = ",", row.names = FALSE,
               col.names = !file.exists(file.path(out_dir, "times.csv")), append = TRUE)

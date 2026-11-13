@@ -4,9 +4,13 @@
 #   arbor_classes   the same stems, with shrubs and saplings taken from arbor's classes instead of the shrub search
 # Saplings stay in the fuel volumes and leave the shrub and fine fuel layers. Exploratory only.
 #
-# Usage: Rscript benchmarks/arbor_fuels.R <input.ptx> <arbor.rds> <classes.csv or none> <IntELiMon_1_2_1.R> <out.csv> <production_helpers.R>
+# Usage: Rscript benchmarks/arbor_fuels.R <input.ptx> <arbor.rds> <classes.csv or none> <IntELiMon_1_2_1.R> <out.csv>
+#   <production_helpers.R>
 
-suppressMessages({library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra); library(e1071); library(sf)})
+suppressMessages({
+  library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra)
+  library(e1071); library(sf)
+})
 args <- commandArgs(trailingOnly = TRUE)
 scan <- sub("\\.ptx$", "", basename(args[1]))
 plot_id <- as.integer(strsplit(scan, "_")[[1]][2])
@@ -48,8 +52,10 @@ rm(lasCls); invisible(gc())
 thin_all <- tlsSample(las_norm, smp.voxelize(0.02))
 
 hough <- function() stm.hough(h_step = 0.2, h_base = c(0.05, 2.05), min_votes = 1)
-zero_shrub <- function() data.table(ShrubsN = 0, shrubArea = 0, scaledShrubArea = 0, MeanSH = 0, MeanSA = 0, MaxSH = 0, SDSHT = 0,
-                                    MeanSD = 0, MaxSD = 0, MinSD = 0, SDSD = 0)
+zero_shrub <- function() {
+  data.table(ShrubsN = 0, shrubArea = 0, scaledShrubArea = 0, MeanSH = 0, MeanSA = 0, MaxSH = 0, SDSHT = 0, MeanSD = 0, MaxSD = 0,
+             MinSD = 0, SDSD = 0)
+}
 
 # Same steps as production from its stem removal onward. Stem must already be set. classes holds arbor's classes, or is NULL
 # to use production's shrub search.
@@ -67,13 +73,16 @@ fuel_steps <- function(cloud, inv, classes = NULL) {
   chm[chm < CBH] <- 0
   chm[chm > CBH] <- 1
   out <- data.table(
-    TBA = sum(inv$DBH^2 * ft2_per_in2), TreesN = nrow(inv), MDBH = mean(inv$DBH), MeanTH = mean(inv$H), MaxTH = max(inv$H), SDHT = sd(inv$H),
+    TBA = sum(inv$DBH^2 * ft2_per_in2), TreesN = nrow(inv), MDBH = mean(inv$DBH), MeanTH = mean(inv$H), MaxTH = max(inv$H),
+    SDHT = sd(inv$H),
     Basalarea = sum(inv$DBH^2 * ft2_per_in2) / (0.000247105 * nonocarea), nonocarea = nonocarea, CBH = CBH,
     canopyCover = sum(terra::values(chm), na.rm = TRUE) / scan_area,
-    mGCvol = count_bin(m_vox, 0, 1) / nonocarea, mUSvol = count_bin(m_vox, 1, 3) / nonocarea, mMSvol = count_bin(m_vox, 3, 9) / nonocarea,
+    mGCvol = count_bin(m_vox, 0, 1) / nonocarea, mUSvol = count_bin(m_vox, 1, 3) / nonocarea,
+    mMSvol = count_bin(m_vox, 3, 9) / nonocarea,
     mOSvol = count_bin(m_vox, 9, bMax) / nonocarea, GCvol = count_bin(thin2, 0, 1) / 1000 / nonocarea,
     USvol = count_bin(thin2, 1, 3) / 1000 / nonocarea, MSvol = count_bin(thin2, 3, 9) / 1000 / nonocarea,
-    OSvol = count_bin(thin2, 9, bMax) / 1000 / nonocarea)
+    OSvol = count_bin(thin2, 9, bMax) / 1000 / nonocarea
+  )
   veg <- filter_poi(justfuels, Z > 0L, Z < 3L)
   out <- cbind(out, toMetrics(veg, "fuel0_3"))
   all_metrics <- fastPointMetrics.available()
@@ -98,8 +107,10 @@ fuel_steps <- function(cloud, inv, classes = NULL) {
   if (npoints(shrubs) > 100L) {
     list_sh <- crown_metrics(shrubs, func = .stdtreemetrics, geom = "convex")
     dist_sh <- st_distance(list_sh)
-    sfm <- data.table(ShrubsN = nrow(list_sh), shrubArea = sum(list_sh$convhull_area), scaledShrubArea = sum(list_sh$convhull_area) / (0.000247105 * nonocarea),
-                      MeanSH = mean(list_sh$Z), MeanSA = mean(list_sh$convhull_area), MaxSH = max(list_sh$Z), SDSHT = sd(list_sh$Z),
+    sfm <- data.table(ShrubsN = nrow(list_sh), shrubArea = sum(list_sh$convhull_area),
+                      scaledShrubArea = sum(list_sh$convhull_area) / (0.000247105 * nonocarea),
+                      MeanSH = mean(list_sh$Z), MeanSA = mean(list_sh$convhull_area), MaxSH = max(list_sh$Z),
+                      SDSHT = sd(list_sh$Z),
                       MeanSD = mean(dist_sh), MaxSD = max(dist_sh), MinSD = min(dist_sh), SDSD = sd(dist_sh))
   }
   fuelht <- filter_poi(veg2, Z > 0L, Classification < 21L, Z < 3L)

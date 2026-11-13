@@ -58,8 +58,8 @@ affected <- Filter(function(d) any(d$family != ""), models)
 clean <- Filter(function(d) all(d$family == ""), models)
 
 md <- c("# Site models affected by 2.0 metric changes", "",
-        sprintf("%d of %d production models use at least one affected metric. Source: `additional_models` in `fws-lidar-development (3).zip`.",
-                length(affected), length(models)), "",
+        sprintf(paste("%d of %d production models use at least one affected metric.",
+                      "Source: `additional_models` in `fws-lidar-development (3).zip`."), length(affected), length(models)), "",
         "## Models by family", "")
 for (fam in c("prop", "volume", "lai", "tree")) {
   hit <- Filter(function(d) fam %in% d$family, models)
@@ -80,5 +80,6 @@ cat("models", length(models), "affected", length(affected), "clean", length(clea
 for (fam in c("prop", "volume", "lai", "tree")) {
   cat(fam, sum(vapply(models, function(d) fam %in% d$family, logical(1))), "\n")
 }
-cat("non-simple terms:", paste(unique(long$predictor[!long$predictor %in% unlist(lapply(files, function(f) names(readRDS(f)$model)))]), collapse = "; "), "\n")
+simple_terms <- unlist(lapply(files, function(f) names(readRDS(f)$model)))
+cat("non-simple terms:", paste(unique(long$predictor[!long$predictor %in% simple_terms]), collapse = "; "), "\n")
 print(aggregate(train_median ~ predictor, aff[aff$family == "volume", ], function(x) signif(range(x), 3)))

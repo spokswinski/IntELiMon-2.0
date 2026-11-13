@@ -153,9 +153,9 @@ def summary(trees, plots):
         n_mae=(plots.n_10cm - plots.field_n).abs().mean())
 
 
-order = ["production", "intelimon_supplied", "arbor_hough", "arbor_map", "arbor_wood", "arbor_stock", "arbor_patched"]
+order = ["port", "port_rule", "port_rule_arc", "production", "intelimon_supplied", "arbor_hough", "arbor_map", "arbor_wood", "arbor_stock", "arbor_patched"]
 rows, tree_tables, plot_tables, chance = [], [], [], []
-for method in [m for m in order if m in set(all_stems.method)]:
+for method in [m for m in order if m in set(all_stems.method)] + sorted(set(all_stems.method) - set(order)):
     stems = all_stems[all_stems.method == method]
     trees, plots = score(stems)
     for frame in (trees, plots):

@@ -50,8 +50,8 @@ fit_runs <- function(las, variant) {
     inv[, `:=`(variant = variant, run = run, DBH = Radius * in_per_m * 2)]
     inv[, BasalA := DBH^2 * ft2_per_in2]
     inv[, range_m := sqrt(X^2 + Y^2)]
-    diag <- slice[inv[, .(TreeID, cx = X, cy = Y, r = Radius)], on = "TreeID"][
-      , .(n_slice = .N, arc = arc_degrees(X, Y, cx[1], cy[1], r[1])), by = TreeID]
+    diag <- slice[inv[, .(TreeID, cx = X, cy = Y, r = Radius)], on = "TreeID"]
+    diag <- diag[, .(n_slice = .N, arc = arc_degrees(X, Y, cx[1], cy[1], r[1])), by = TreeID]
     diag[inv, on = "TreeID"]
   }))
 }

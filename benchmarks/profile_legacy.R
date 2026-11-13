@@ -21,8 +21,8 @@ out_dir <- normalizePath(out_dir, winslash = "/")
 file.copy(scan_path, in_dir, overwrite = TRUE)
 
 src <- readLines(legacy_path, warn = FALSE)
-src <- sub('^\\s*inDir <-.*', sprintf('inDir <- "%s"', in_dir), src)
-src <- sub('^\\s*outDir <-.*', sprintf('outDir <- "%s"', out_dir), src)
+src <- sub("^\\s*inDir <-.*", sprintf("inDir <- \"%s\"", in_dir), src)
+src <- sub("^\\s*outDir <-.*", sprintf("outDir <- \"%s\"", out_dir), src)
 exprs <- parse(text = src, keep.source = TRUE)
 refs <- attr(exprs, "srcref")
 

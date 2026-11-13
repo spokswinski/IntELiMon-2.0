@@ -12,9 +12,9 @@ work <- tempfile("sphere_ref")
 dir.create(work)
 
 src <- readLines(prod_script, warn = FALSE)
-src <- sub("^\\s*regPnts4 <- regPnts3\\[.*", paste0(
-  "assign('ref_grid', regPnts3[, c('centerX','centerY','centerZ','id','t','p','r','x','y','z','data')], ",
-  "envir = globalenv()); regPnts4 <- regPnts3[,c('x','y','z','data')]"), src)
+keep_grid <- paste0("assign('ref_grid', regPnts3[, c('centerX','centerY','centerZ','id','t','p','r','x','y','z','data')], ",
+                    "envir = globalenv()); regPnts4 <- regPnts3[,c('x','y','z','data')]")
+src <- sub("^\\s*regPnts4 <- regPnts3\\[.*", keep_grid, src)
 src <- sub("^\\s*l1 <- lng %>% filter\\(Z > 0 & Z <= h1\\).*",
            "assign('ref_lng', lng, envir = globalenv()); l1 <- lng %>% filter(Z > 0 & Z <= h1)", src)
 exprs <- parse(text = src, keep.source = FALSE)

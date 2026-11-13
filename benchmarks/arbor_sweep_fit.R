@@ -25,8 +25,8 @@ fit_runs <- function(las) {
   rbindlist(lapply(seq_len(repeats), function(run) {
     inv <- as.data.table(tlsInventory(las, d_method = shapeFit(shape = "circle", algorithm = "ransac")))
     inv[, `:=`(run = run, DBH = Radius * in_per_m * 2, range_m = sqrt(X^2 + Y^2))]
-    diag <- slice[inv[, .(TreeID, cx = X, cy = Y, r = Radius)], on = "TreeID"][
-      , .(n_slice = .N, arc = arc_degrees(X, Y, cx[1], cy[1], r[1])), by = TreeID]
+    diag <- slice[inv[, .(TreeID, cx = X, cy = Y, r = Radius)], on = "TreeID"]
+    diag <- diag[, .(n_slice = .N, arc = arc_degrees(X, Y, cx[1], cy[1], r[1])), by = TreeID]
     diag[inv, on = "TreeID"]
   }))
 }

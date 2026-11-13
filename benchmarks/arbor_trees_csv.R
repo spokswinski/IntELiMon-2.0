@@ -13,6 +13,7 @@ for (dir in list.dirs(run_dir, recursive = FALSE)) {
     trees$direct <- is.na(trees$note) | trees$note == ""
     out <- if (name == "arbor") "arbor_stock.csv" else "arbor_patched.csv"
     utils::write.csv(trees, file.path(dir, out), row.names = FALSE)
-    cat(basename(dir), name, nrow(trees), "trees;", paste(names(table(saved$stats$note)), table(saved$stats$note), collapse = "; "), "\n")
+    cat(basename(dir), name, nrow(trees), "trees;", paste(names(table(saved$stats$note)), table(saved$stats$note),
+                                                          collapse = "; "), "\n")
   }
 }

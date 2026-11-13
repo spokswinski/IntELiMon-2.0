@@ -8,7 +8,9 @@
 #
 # Usage: Rscript benchmarks/fractal_metrics.R <field_dir> <out.csv> <IntELiMon_1_2_1.R> <production_helpers.R>
 
-suppressMessages({library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra)})
+suppressMessages({
+  library(dplyr); library(data.table); library(rlas); library(lidR); library(TreeLS); library(nabor); library(terra)
+})
 args <- commandArgs(trailingOnly = TRUE)
 source(args[4])
 load_production(args[3], c("boxcount", "nnFilter2", "las2xyz"))
