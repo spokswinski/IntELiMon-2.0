@@ -1,0 +1,5 @@
+scan,trees,on_boundary,within_2mm,nearest_miss_mm,ids
+NJPIP_0037_20260309_2.las,25,2,0,4,19 1
+NJPIP_0157_20260914_2.las,55,1,2,1,11
+NJPIP_0273_20240304_2.las,37,2,0,4,13 1
+NJPIP_0552_20220914_1.las,44,0,2,0,""

@@ -1,0 +1,11 @@
+part,version,secs,r_heap_peak_mb,identical_output
+PTX to LAS,production,4.99,3461,TRUE
+PTX to LAS,faster,2.21,1731,TRUE
+box counts,production,7.74,1124,TRUE
+box counts,faster,2.73,422,TRUE
+noise filter,faster,2.4,35,TRUE
+noise filter,production,7.86,1091,TRUE
+height bin metrics,production,6.74,2942,TRUE
+height bin metrics,faster,4.86,2836,TRUE
+spherical voxels,faster,2.24,1328,TRUE
+spherical voxels,production,65.21,20508,TRUE

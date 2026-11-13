@@ -1,0 +1,44 @@
+variant,site,n,mae,rmse,bias,r,within_r
+"default: stems and 50 cm around them left out, 2 m cap, 90th percentile",all,27,19.6,25.4,7.1,0.77,0.78
+"default: stems and 50 cm around them left out, 2 m cap, 90th percentile",AZCNF,5,23.0,31.1,10.0,0.8,
+"default: stems and 50 cm around them left out, 2 m cap, 90th percentile",FLSMR,8,15.1,18.2,-2.8,0.79,
+"default: stems and 50 cm around them left out, 2 m cap, 90th percentile",SCFMF,10,22.7,28.3,9.8,0.73,
+"default: stems and 50 cm around them left out, 2 m cap, 90th percentile",SCSRF,4,16.6,21.9,16.6,0.91,
+all points,all,27,22.6,28.9,10.1,0.71,0.73
+all points,AZCNF,5,25.0,32.1,12.0,0.8,
+all points,FLSMR,8,16.4,20.3,-1.5,0.76,
+all points,SCFMF,10,27.7,33.7,14.8,0.64,
+all points,SCSRF,4,19.1,26.4,19.1,0.85,
+stem points only left out,all,27,21.5,27.4,9.0,0.73,0.75
+stem points only left out,AZCNF,5,25.0,32.1,12.0,0.8,
+stem points only left out,FLSMR,8,15.1,18.2,-2.8,0.79,
+stem points only left out,SCFMF,10,26.7,32.5,13.8,0.66,
+stem points only left out,SCSRF,4,16.6,21.9,16.6,0.91,
+1 m cap,all,27,18.0,25.6,-5.5,0.76,0.77
+1 m cap,AZCNF,5,29.0,43.3,-4.0,0.47,
+1 m cap,FLSMR,8,15.2,19.3,-14.0,0.88,
+1 m cap,SCFMF,10,18.0,21.8,-3.2,0.85,
+1 m cap,SCSRF,4,9.7,11.4,4.1,0.95,
+3 m cap,all,27,29.0,38.6,19.7,0.62,0.65
+3 m cap,AZCNF,5,30.0,36.7,30.0,0.91,
+3 m cap,FLSMR,8,18.9,27.4,3.5,0.73,
+3 m cap,SCFMF,10,38.7,49.0,25.8,0.29,
+3 m cap,SCSRF,4,24.1,29.6,24.1,0.86,
+75th percentile,all,27,24.0,32.7,-21.4,0.8,0.81
+75th percentile,AZCNF,5,30.0,44.5,-16.0,0.6,
+75th percentile,FLSMR,8,31.5,35.2,-31.5,0.84,
+75th percentile,SCFMF,10,18.2,27.0,-18.2,0.89,
+75th percentile,SCSRF,4,15.9,21.3,-15.9,0.99,
+95th percentile,all,27,42.4,53.7,37.5,0.51,0.57
+95th percentile,AZCNF,5,44.0,56.5,44.0,0.76,
+95th percentile,FLSMR,8,18.9,27.0,13.5,0.76,
+95th percentile,SCFMF,10,57.7,67.0,48.8,0.16,
+95th percentile,SCSRF,4,49.1,52.4,49.1,0.85,
+mean column depth,all,27,30.6,40.6,-27.1,0.78,0.8
+mean column depth,AZCNF,5,31.8,47.9,-21.8,0.65,
+mean column depth,FLSMR,8,39.0,43.8,-39.0,0.86,
+mean column depth,SCFMF,10,27.5,38.1,-24.6,0.82,
+mean column depth,SCSRF,4,20.0,28.6,-16.4,0.99,
+no lidar: mean of the other plots,all,27,33.1,39.3,0.0,-1.0,
+production FLSMR model (API),FLSMR,8,11.8,14.9,5.4,0.88,
+"default, same FLSMR plots",FLSMR,8,15.1,18.2,-2.8,0.79,

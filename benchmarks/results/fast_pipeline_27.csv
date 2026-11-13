@@ -1,0 +1,31 @@
+scan,run,metrics,inventory,shrubs,dtm,chm,fuels,las,ref_secs,fast_secs,ref_peak_mb,fast_peak_mb
+AZCNF_0214_20221108_1,first,identical,identical,identical,identical,identical,identical,identical,161.3,36.5,10737,3715
+AZCNF_0474_20221019_1,first,identical,identical,identical,identical,identical,identical,identical,137.3,29.5,11257,3656
+AZCNF_0607_20221020_1,first,27 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt shrubArea,identical,5 columns differ: Z npoints convhull_area X Y,identical,identical,"values differ, largest 0.174",identical,145,33.6,11216,3806
+AZCNF_0607_20221020_1,rerun: first run differed in the shrub step only,identical,identical,identical,identical,identical,identical,identical,152.8,34.5,10900,3792
+AZCNF_0607_20230328_1,first,identical,identical,identical,identical,identical,identical,identical,138.3,33,11591,3994
+AZCNF_0610_20221220_1,first,identical,identical,identical,identical,identical,identical,identical,150.6,35.8,11783,4248
+FLSMR_0031_20210713_1,first,identical,identical,identical,identical,identical,identical,identical,167.6,34.9,11530,4047
+FLSMR_0050_20210722_1,first,identical,identical,identical,identical,identical,identical,identical,168.9,37.4,11265,4772
+FLSMR_0099_20210708_1,first,identical,identical,identical,identical,identical,identical,identical,165.2,38.3,11474,4455
+FLSMR_0210_20210709_1,"rerun: the first fast run crashed (Hough layer overrun, since fixed)",identical,identical,identical,identical,identical,identical,identical,165.7,35.8,11440,4056
+FLSMR_0211_20210709_1,first,identical,identical,identical,identical,identical,identical,identical,149.1,33,11769,3890
+FLSMR_0222_20210713_1,first,identical,identical,identical,identical,identical,identical,identical,155.7,35.9,11931,3806
+FLSMR_0249_20210719_1,first,37 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,4 columns differ: npoints convhull_area X Y,identical,identical,"values differ, largest 0.252",identical,212.3,49.7,11738,5961
+FLSMR_0249_20210719_1,rerun: first run differed in the shrub step only,identical,identical,identical,identical,identical,identical,identical,218.2,51,11646,5933
+FLSMR_0420_20210630_1,first,identical,identical,identical,identical,identical,identical,identical,160.6,36.8,12094,4612
+SCFMF_1005_20210607_1,first,identical,identical,identical,identical,identical,identical,identical,118.6,26.4,11753,3845
+SCFMF_1028_20210616_1,first,identical,identical,identical,identical,identical,identical,identical,180.3,44.9,11950,4983
+SCFMF_2017_20210714_1,first,identical,identical,identical,identical,identical,identical,identical,189.1,40.1,11603,4920
+SCFMF_2021_20210715_1,first,identical,identical,identical,identical,identical,identical,identical,170.9,39.9,12104,4509
+SCFMF_3004_20210630_1,first,identical,identical,identical,identical,identical,identical,identical,198.5,50.3,11631,5608
+SCFMF_3009_20210625_1,first,36 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,5 columns differ: Z npoints convhull_area X Y,identical,identical,"values differ, largest 2.84",identical,190.2,48.3,11994,5938
+SCFMF_3009_20210625_1,rerun: first run differed in the shrub step only,identical,identical,identical,identical,identical,identical,identical,193.6,49.1,12041,5786
+SCFMF_3028_20210701_1,first,identical,identical,identical,identical,identical,identical,identical,192.7,45.9,11708,5683
+SCFMF_4011_20210722_1,first,identical,identical,identical,identical,identical,identical,identical,145.5,32,11666,3988
+SCFMF_4057_20210723_1,first,identical,identical,identical,identical,identical,identical,identical,169.3,39.1,11639,5098
+SCFMF_4079_20210730_1,first,identical,identical,identical,identical,identical,identical,identical,125,27.3,11764,3353
+SCSRF_1030_20240628_2,first,identical,identical,identical,identical,identical,identical,identical,160.6,40.5,11703,5173
+SCSRF_2801_20240528_2,first,identical,identical,identical,identical,identical,identical,identical,136,30.8,11439,4300
+SCSRF_5101_20240719_2,first,identical,identical,identical,identical,identical,identical,identical,155.7,37.7,11448,4625
+SCSRF_8002_20240610_2,first,identical,identical,identical,identical,identical,identical,identical,127.1,27.2,11893,4037

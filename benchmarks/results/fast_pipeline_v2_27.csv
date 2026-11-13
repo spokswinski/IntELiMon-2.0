@@ -1,0 +1,28 @@
+scan,metrics,inventory,shrubs,dtm,chm,fuels,las,ref_secs,fast_secs,ref_peak_mb,fast_peak_mb,note
+AZCNF_0214_20221108_1,identical,identical,identical,identical,identical,identical,identical,161.3,31.8,10737,3455,
+AZCNF_0474_20221019_1,identical,identical,identical,identical,identical,identical,identical,137.3,28.3,11257,3372,
+AZCNF_0607_20221020_1,36 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,4 columns differ: npoints convhull_area X Y,identical,identical,"values differ, largest 2.08",identical,145,31.5,11216,3229,two reruns of the same fast script matched production in every output
+AZCNF_0607_20230328_1,identical,identical,identical,identical,identical,identical,identical,138.3,30.8,11591,3447,
+AZCNF_0610_20221220_1,identical,identical,identical,identical,identical,identical,identical,150.6,31.6,11783,3408,
+FLSMR_0031_20210713_1,identical,identical,identical,identical,identical,identical,identical,167.6,30.4,11530,3611,
+FLSMR_0050_20210722_1,identical,identical,identical,identical,identical,identical,identical,168.9,33,11265,3289,
+FLSMR_0099_20210708_1,identical,identical,identical,identical,identical,identical,identical,165.2,34.4,11474,3265,
+FLSMR_0210_20210709_1,identical,identical,1 columns differ: treeID,identical,identical,identical,identical,160.5,32.1,11459,3657,two reruns of the same fast script matched production in every output
+FLSMR_0211_20210709_1,identical,identical,identical,identical,identical,identical,identical,149.1,30.3,11769,3324,
+FLSMR_0222_20210713_1,identical,identical,identical,identical,identical,identical,identical,155.7,32.2,11931,3637,
+FLSMR_0249_20210719_1,37 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,4 columns differ: npoints convhull_area X Y,identical,identical,"values differ, largest 0.252",identical,212.3,43.7,11738,3852,"shrub outputs equal production's second run of this scan (its first run, compared here, was the odd one)"
+FLSMR_0420_20210630_1,identical,identical,identical,identical,identical,identical,identical,160.6,32.7,12094,3684,
+SCFMF_1005_20210607_1,identical,identical,identical,identical,identical,identical,identical,118.6,24.7,11753,3272,
+SCFMF_1028_20210616_1,identical,identical,identical,identical,identical,identical,identical,180.3,40.1,11950,3335,
+SCFMF_2017_20210714_1,identical,identical,identical,identical,identical,identical,identical,189.1,34.6,11603,3741,
+SCFMF_2021_20210715_1,identical,identical,identical,identical,identical,identical,identical,170.9,35.2,12104,3338,
+SCFMF_3004_20210630_1,identical,identical,identical,identical,identical,identical,identical,198.5,43.6,11631,3940,
+SCFMF_3009_20210625_1,36 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,5 columns differ: Z npoints convhull_area X Y,identical,identical,"values differ, largest 2.84",identical,190.2,41.3,11994,3931,"shrub outputs equal production's second run of this scan (its first run, compared here, was the odd one)"
+SCFMF_3028_20210701_1,identical,identical,identical,identical,identical,identical,identical,192.7,38.6,11708,3490,
+SCFMF_4011_20210722_1,identical,identical,identical,identical,identical,identical,identical,145.5,28,11666,3339,
+SCFMF_4057_20210723_1,identical,identical,identical,identical,identical,identical,identical,169.3,33.5,11639,3758,
+SCFMF_4079_20210730_1,identical,identical,identical,identical,identical,identical,identical,125,24.4,11764,3267,
+SCSRF_1030_20240628_2,identical,identical,identical,identical,identical,identical,identical,160.6,34.6,11703,3497,
+SCSRF_2801_20240528_2,identical,identical,identical,identical,identical,identical,identical,136,26.6,11439,2848,
+SCSRF_5101_20240719_2,identical,identical,identical,identical,identical,identical,identical,155.7,32,11448,2977,
+SCSRF_8002_20240610_2,identical,identical,identical,identical,identical,identical,identical,127.1,23.2,11893,2901,

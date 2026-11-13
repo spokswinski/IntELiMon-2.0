@@ -1,0 +1,28 @@
+scan,metrics,inventory,shrubs,dtm,chm,fuels,las,ref_secs,fast_secs,ref_peak_mb,fast_peak_mb
+AZCNF_0214_20221108_1,identical,identical,identical,identical,identical,identical,identical,161.3,30.8,10737,3332
+AZCNF_0474_20221019_1,identical,identical,identical,identical,identical,identical,identical,137.3,27.2,11257,3204
+AZCNF_0607_20221020_1,identical,identical,identical,identical,identical,identical,identical,145,30.2,11216,3268
+AZCNF_0607_20230328_1,identical,identical,identical,identical,identical,identical,identical,138.3,29.9,11591,3280
+AZCNF_0610_20221220_1,identical,identical,identical,identical,identical,identical,identical,150.6,31.6,11783,3413
+FLSMR_0031_20210713_1,identical,identical,identical,identical,identical,identical,identical,167.6,29.7,11530,3587
+FLSMR_0050_20210722_1,identical,identical,identical,identical,identical,identical,identical,168.9,32.3,11265,3272
+FLSMR_0099_20210708_1,identical,identical,identical,identical,identical,identical,identical,165.2,33.8,11474,3352
+FLSMR_0210_20210709_1,identical,identical,identical,identical,identical,identical,identical,160.5,31.3,11459,3646
+FLSMR_0211_20210709_1,identical,identical,identical,identical,identical,identical,identical,149.1,29.8,11769,3260
+FLSMR_0222_20210713_1,identical,identical,identical,identical,identical,identical,identical,155.7,31.2,11931,3618
+FLSMR_0249_20210719_1,37 columns differ: shrubs_l1_cnt shrubs_l1_mean shrubs_l1_median shrubs_l1_std shrubs_l1_tgi shrubs_l1_vari shrubs_l1_skew shrubs_l1_kurt,identical,4 columns differ: npoints convhull_area X Y,identical,identical,"values differ, largest 0.252",identical,212.3,42.3,11738,3869
+FLSMR_0420_20210630_1,identical,identical,identical,identical,identical,identical,identical,160.6,32.4,12094,3736
+SCFMF_1005_20210607_1,identical,identical,identical,identical,identical,identical,identical,118.6,23.9,11753,3268
+SCFMF_1028_20210616_1,identical,identical,identical,identical,identical,identical,identical,180.3,39.2,11950,3404
+SCFMF_2017_20210714_1,identical,identical,identical,identical,identical,identical,identical,189.1,34.1,11603,3746
+SCFMF_2021_20210715_1,identical,identical,identical,identical,identical,identical,identical,170.9,34.3,12104,3384
+SCFMF_3004_20210630_1,identical,identical,identical,identical,identical,identical,identical,198.5,42.9,11631,3932
+SCFMF_3009_20210625_1,identical,identical,identical,identical,identical,identical,identical,190.2,41.3,11994,3837
+SCFMF_3028_20210701_1,identical,identical,identical,identical,identical,identical,identical,192.7,39.1,11708,3432
+SCFMF_4011_20210722_1,identical,identical,identical,identical,identical,identical,identical,145.5,28.6,11666,3383
+SCFMF_4057_20210723_1,identical,identical,1 columns differ: treeID,identical,identical,identical,identical,169.3,34.1,11639,3727
+SCFMF_4079_20210730_1,identical,identical,identical,identical,identical,identical,identical,125,25,11764,3238
+SCSRF_1030_20240628_2,identical,identical,identical,identical,identical,identical,identical,160.6,35,11703,3466
+SCSRF_2801_20240528_2,identical,identical,identical,identical,identical,identical,identical,136,27.2,11439,2905
+SCSRF_5101_20240719_2,identical,identical,identical,identical,identical,identical,identical,155.7,32.5,11448,2970
+SCSRF_8002_20240610_2,identical,identical,identical,identical,identical,identical,identical,127.1,23.9,11893,2844
