@@ -18,7 +18,9 @@ ptx_counts <- function(path, agg_factor = 10L, bin_res = 1, max_range = 40) {
   counts$agg_factor <- as.integer(agg_factor)
   counts$bin_res <- bin_res
   counts$n_bins <- n_bins
-  counts$per_gap <- (1 - sum(as.numeric(counts$returns)) / sum(as.numeric(counts$pulses))) * 100
+  # As production perGapFunc: pulses with no return over all pulses, times 100, so the value matches to the last bit
+  pulses <- sum(as.numeric(counts$pulses))
+  counts$per_gap <- ((pulses - sum(as.numeric(counts$returns))) / pulses) * 100
   counts$identity_transform <- isTRUE(all.equal(counts$transform, diag(4), check.attributes = FALSE))
   class(counts) <- "ptx_counts"
   counts

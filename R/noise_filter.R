@@ -26,9 +26,21 @@ noise_threshold <- function(range, d_ref = 0.05, ref_range = 5, beam_exit = 0.00
 #' @return A logical vector.
 #' @export
 noise_filter_keep <- function(xyz, n = 2L, ...) {
-  neighbours <- nabor::knn(xyz, k = n + 1L)$nn.dists[, -1L, drop = FALSE]
   limit <- noise_threshold(sqrt(rowSums(xyz^2)), ...)
+  if (n + 1L < 30L && nrow(xyz) > n) return(nn_keep(xyz[, 1], xyz[, 2], xyz[, 3], n, limit))
+  neighbours <- nabor::knn(xyz, k = n + 1L)$nn.dists[, -1L, drop = FALSE]
   rowSums(neighbours >= limit) == 0L
+}
+
+# Which points have their n nearest other points all closer than the threshold (one value, or one per point). With one value the
+# points are counted on a grid, which needs no neighbour search; otherwise, or where the grid would be too large, the search runs
+# in parallel. Both give the result of nabor::knn(xyz, k = n + 1) followed by the comparison.
+nn_keep <- function(x, y, z, n, threshold, threads = lidR::get_lidr_threads()) {
+  if (length(threshold) == 1L && length(x) > n) {
+    keep <- .nn_grid_keep(x, y, z, as.integer(n), threshold, threads)
+    if (length(keep) == length(x)) return(keep)
+  }
+  .nn_within_keep(x, y, z, as.integer(n), threshold, threads)
 }
 
 #' Range-adaptive noise filter for a LAS object

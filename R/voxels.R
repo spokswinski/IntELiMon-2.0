@@ -57,7 +57,8 @@ sphere_voxels <- function(x, dtm, clip_radius = 15, min_pulses = 5L, g = 0.5, ci
         row = as.integer((keep - 1L) %% n_row_cell) + 1L, col = as.integer((keep - 1L) %/% n_row_cell) + 1L,
         shell = shell, X = r * dirs$ux[keep], Y = r * dirs$uy[keep], Z = r * dirs$uz[keep],
         entering = reaching[keep] - cumulative[keep], hits = hits[keep],
-        volume = solid_angle[keep] * (r_out^3 - r_in^3) / 3)
+        volume = solid_angle[keep] * (r_out^3 - r_in^3) / 3
+      )
     }
     cumulative <- cumulative + hits
   }
@@ -85,7 +86,8 @@ sphere_voxels <- function(x, dtm, clip_radius = 15, min_pulses = 5L, g = 0.5, ci
     crosses_ground, "ground",
     entering >= min_pulses, "observed",
     entering > 0L, "low_evidence",
-    default = "unobserved")]
+    default = "unobserved"
+  )]
   voxels[, crosses_ground := NULL]
   voxels[, p := data.table::fifelse(entering > 0L, pmin(hits / entering, 1), NA_real_)]
   tail <- (1 - ci) / 2
@@ -172,7 +174,8 @@ summarize_voxels <- function(voxels, breaks = c(0.5, 1, 1.5, 2, 40), dz = 0.5) {
       pad_mn = if (has_seen) stats::weighted.mean(seen$pad, seen$volume) else 0,
       pai = sum(layer$pad) * dz,
       ci_width = if (has_seen) stats::weighted.mean(seen$p_hi - seen$p_lo, seen$volume) else 1,
-      entering_median = if (has_seen) stats::median(seen$entering) else 0)
+      entering_median = if (has_seen) stats::median(seen$entering) else 0
+    )
     names(out) <- paste0("sv_", label, "_", names(out))
     out
   }

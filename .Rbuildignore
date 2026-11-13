@@ -4,3 +4,4 @@
 ^VERSION$
 ^README\.md$
 \.zip$
+^\.lintr$

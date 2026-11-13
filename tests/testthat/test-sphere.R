@@ -172,7 +172,8 @@ test_that("corrected proportions use only observed voxels with hits", {
   voxels <- data.table::data.table(
     hag = 5, volume = c(1, 1, 2, 1), status = c("observed", "observed", "observed", "unobserved"),
     hits = c(0L, 1L, 1L, 0L), entering = c(10L, 5L, 5L, 0L), p = c(0, 0.2, 0.4, NA),
-    p_lo = c(0, 0.1, 0.2, NA), p_hi = c(0.1, 0.3, 0.6, NA), pad = c(0, 0.4, 1, NA))
+    p_lo = c(0, 0.1, 0.2, NA), p_hi = c(0.1, 0.3, 0.6, NA), pad = c(0, 0.4, 1, NA)
+  )
   m <- summarize_voxels(voxels)
   expect_equal(m$sv_all_prop_mn, 1 / 3)
   expect_equal(m$sv_all_prop_sd, sqrt(((0.2 - 1 / 3)^2 + 2 * (0.4 - 1 / 3)^2) / 3))
@@ -255,7 +256,8 @@ test_that("metrics are always finite, so they can be model inputs", {
   expect_true(all(is.finite(unlist(summarize_voxels(voxels)))))
   expect_true(all(is.finite(unlist(summarize_voxels(voxels[0])))))
   one_value <- data.table::data.table(
-    hag = 5, volume = 1, status = "observed", hits = 2L, entering = 10L, p = 0.2, p_lo = 0.1, p_hi = 0.4, pad = 0.4)
+    hag = 5, volume = 1, status = "observed", hits = 2L, entering = 10L, p = 0.2, p_lo = 0.1, p_hi = 0.4, pad = 0.4
+  )
   expect_true(all(is.finite(unlist(summarize_voxels(one_value)))))
 })
 

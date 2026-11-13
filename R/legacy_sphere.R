@@ -15,16 +15,24 @@ legacy_proportions <- function(x) {
   flip <- rev(seq_len(nrow(x$pulses)))
   pulses <- x$pulses[flip, , drop = FALSE]
   returns <- x$returns[flip, , drop = FALSE]
+  # Production aggregates with terra (1.7.78), whose sum over a partial block at the grid edge is NaN, so a scan whose rows or
+  # columns are not a multiple of agg_factor loses its last cell row or column. Rows are flipped, so the last scan row is row 1.
+  partial <- matrix(FALSE, nrow(pulses), ncol(pulses))
+  if (!is.null(x$n_col) && x$n_col %% x$agg_factor != 0) partial[, ncol(pulses)] <- TRUE
+  if (!is.null(x$n_row) && x$n_row %% x$agg_factor != 0) partial[1, ] <- TRUE
+  pulses[partial] <- NaN
+  returns[partial] <- NaN
   prop <- array(NA_real_, dim(x$hits))
   cumulative <- matrix(0, nrow(pulses), ncol(pulses))
   prior <- NULL
   for (shell in seq_len(x$n_bins)) {
     hits <- x$hits[flip, , shell]
+    hits[partial] <- NaN
     layer <- hits / (pulses - cumulative)
     if (is.null(prior)) {
-      layer[pulses <= 0] <- NA
+      layer[which(pulses <= 0)] <- NA
     } else {
-      layer[is.na(prior) | prior == 1] <- NA
+      layer[which(is.na(prior) | prior == 1)] <- NA
     }
     prop[, , shell] <- layer
     cumulative <- cumulative + hits
@@ -130,5 +138,6 @@ legacy_las_header <- function() {
     X = rep(0.001, 3), Y = rep(0.001, 3), Z = rep(0.001, 3), R = rep(0.001, 3), G = rep(0.001, 3), B = rep(0.001, 3),
     I = rep(0.001, 3), gpstime = rep(0L, 3), Intensity = rep(0L, 3), ReturnNumber = rep(0L, 3),
     NumberOfReturns = rep(0L, 3), ScanDirectionFlag = rep(0L, 3), EdgeOfFlightline = rep(0L, 3),
-    Classification = rep(0L, 3), ScanAngleRank = rep(0L, 3), UserData = rep(0L, 3), PointSourceID = rep(0L, 3)))
+    Classification = rep(0L, 3), ScanAngleRank = rep(0L, 3), UserData = rep(0L, 3), PointSourceID = rep(0L, 3)
+  ))
 }
