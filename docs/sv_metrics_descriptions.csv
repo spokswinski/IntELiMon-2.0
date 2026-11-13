@@ -20,3 +20,7 @@ pl_{b}_ret_mode,All polar bands,Most common length of rays with returns at 0.1 m
 pl_{b}_ret_min,All polar bands,Shortest ray with a return; the farthest return in the scan if the band has under 0.1% returns (m)
 pl_{b}_ret_max,All polar bands,Longest ray with a return; the farthest return in the scan if the band has under 0.1% returns (m)
 pl_{b}_return_per,Polar bands 0-30 to 90-120,Percent of rays with returns
+fbd_cm,10 m circle,"Fuel bed depth: 90th percentile over 10 cm columns of the first connected run of voxels up from the ground, capped at 2 m, stems left out (cm)"
+fbd_mean_cm,10 m circle,Mean of the column fuel bed depths (cm)
+fbd_cover_per,10 m circle,Percent of observed columns holding any fuel
+fbd_columns,10 m circle,Number of 10 cm columns the scanner observed
