@@ -1,5 +1,5 @@
-# Runs arbor as far as tree instances and saves the labelled points. arbor needs lidR >= 4.2.2 and
-# production is locked to 4.1.1, so this runs in its own library and arbor_own_dbh.R reads the result.
+# Runs arbor as far as tree instances and saves the labelled points. arbor needs lidR >= 4.2.2. This ran in its own library
+# while production was locked to lidR 4.1.1; with lidR 4.3.3 as the target it can run in the same session as IntELiMon.
 #
 # Usage: Rscript benchmarks/arbor_export.R <input.las> <output.rds>
 

@@ -6,8 +6,11 @@
 # With the sixth argument "adaptive", production's fixed 5 cm noise filter is replaced by the range-adaptive one
 # (noise_threshold()), and the variants are named adaptive, adaptive_rule and adaptive_rule_arc.
 #
+# With an eighth argument (a min_density for tls_tree_map, 2.0's default is 0.1) the tree map uses it and the variants are named
+# dens, dens_rule, dens_rule_arc, dens_guard and dens_rule_guard. Pass "-" as the seventh argument to keep the default arc limits.
+#
 # Usage: Rscript benchmarks/field_port_stems.R <input.las> <IntELiMon_1_2_1.R> <production_helpers.R> <out_dir> [repeats]
-#   [fixed|adaptive] [max_arc values, comma separated]
+#   [fixed|adaptive] [max_arc values, comma separated] [tree map min_density]
 # With a list of arc limits, the variants are port and port_rule<limit> for each limit (span rule with that arc limit), to see how
 # sensitive the result is to the limit.
 
@@ -17,7 +20,8 @@ out_dir <- args[4]
 repeats <- if (length(args) > 4) as.integer(args[5]) else 5L
 noise <- if (length(args) > 5) args[6] else "fixed"
 stopifnot(noise %in% c("fixed", "adaptive"))
-arcs <- if (length(args) > 6) as.numeric(strsplit(args[7], ",")[[1]]) else NULL
+arcs <- if (length(args) > 6 && args[7] != "-") as.numeric(strsplit(args[7], ",")[[1]]) else NULL
+density <- if (length(args) > 7) as.numeric(args[8]) else NULL
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 source(args[3])
 load_production(args[2], c("las2xyz", "nnFilter2"))
@@ -41,7 +45,8 @@ fwrite(unique(las_norm@data[Z > 1.05 & Z < 1.55, .(X = round(X, 2), Y = round(Y,
 thin <- tls_voxel_sample(las_norm, 0.02)
 seeds <- tls_point_metrics(thin, 25, c("Verticality", "Eigentropy"))
 seeds <- filter_poi(seeds, Verticality > 80, Verticality < 95, Eigentropy < .03)
-map <- tls_tree_map(seeds, min_h = 2, max_h = 4, min_votes = 1)
+map <- if (is.null(density)) tls_tree_map(seeds, min_h = 2, max_h = 4, min_votes = 1) else
+  tls_tree_map(seeds, min_h = 2, max_h = 4, min_votes = 1, min_density = density)
 rm(thin, seeds)
 n_map <- nrow(tls_map_positions(map))
 
@@ -67,7 +72,9 @@ fits <- if (n_map > 0) {
   span <- slice[, .(span = max_span(X, Y)), by = TreeID]
   fwrite(slice[, .(TreeID, X = round(X, 3), Y = round(Y, 3))], file.path(out_dir, "slice_points.csv.gz"), compress = "gzip")
   # "port" is production's fit; "port_rule" and "port_rule_arc" are tls_inventory's span rule with and without the spread test
-  variants <- list(port = list(), port_rule = list(span_rule = TRUE), port_rule_arc = list(span_rule = TRUE, min_spread = NULL))
+  variants <- list(port = list(), port_rule = list(span_rule = TRUE), port_rule_arc = list(span_rule = TRUE, min_spread = NULL),
+                   port_guard = list(min_points = 10L, merged_stems = TRUE),
+                   port_rule_guard = list(span_rule = TRUE, min_points = 10L, merged_stems = TRUE))
   if (!is.null(arcs)) {
     variants <- c(list(port = list()), stats::setNames(lapply(arcs, function(a) list(span_rule = TRUE, max_arc = a)),
                                                        paste0("port_rule", arcs)))
@@ -92,6 +99,7 @@ if (is.null(fits) || !nrow(fits)) {
                      Error = numeric(), H = numeric(), h_radius = numeric(), variant = character(), run = integer())
 }
 if (noise == "adaptive") fits[, variant := sub("^port", "adaptive", variant)]
+if (!is.null(density)) fits[, variant := sub("^port", "dens", variant)]
 fwrite(fits, file.path(out_dir, "fits.csv"))
 fwrite(span, file.path(out_dir, "span.csv"))
 cat(sprintf("%s: %d map positions, %d trees fitted, %.0f s\n", basename(out_dir), n_map, uniqueN(fits$TreeID),

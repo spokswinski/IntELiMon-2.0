@@ -84,7 +84,8 @@ for scan_dir in sorted(glob.glob(os.path.join(run_dir, "*_2"))):
         n_slice=("n_slice", "first"), spread=("dbh", lambda v: v.max() - v.min()), error=("Error", "median")).reset_index()
     med["direct"] = True
     frames = [med.rename(columns={"variant": "method"})]
-    for name, csv in (("arbor_stock", "arbor_stock.csv"), ("arbor_patched", "arbor_patched.csv")):
+    for name, csv in (("arbor_stock", "arbor_stock.csv"), ("arbor_patched", "arbor_patched.csv"), ("arbor_rule", "arbor_rule.csv"),
+                      ("arbor_fit", "arbor_fit.csv")):
         path = os.path.join(scan_dir, csv)
         if os.path.exists(path):
             t = pd.read_csv(path)
@@ -153,7 +154,7 @@ def summary(trees, plots):
         n_mae=(plots.n_10cm - plots.field_n).abs().mean())
 
 
-order = ["port", "port_rule", "port_rule_arc", "production", "intelimon_supplied", "arbor_hough", "arbor_map", "arbor_wood", "arbor_stock", "arbor_patched"]
+order = ["port", "port_rule", "port_rule_arc", "port_guard", "port_rule_guard", "dens", "dens_rule", "dens_guard", "dens_rule_guard", "tls", "arbor_labels", "combined_all", "combined_mature", "tls_mature", "r0_all", "r0_mature", "r1_all", "r1_mature", "r2_all", "r2_mature", "production", "intelimon_supplied", "arbor_hough", "arbor_map", "arbor_wood", "arbor_stock", "arbor_rule", "arbor_fit", "arbor_patched"]
 rows, tree_tables, plot_tables, chance = [], [], [], []
 for method in [m for m in order if m in set(all_stems.method)] + sorted(set(all_stems.method) - set(order)):
     stems = all_stems[all_stems.method == method]
