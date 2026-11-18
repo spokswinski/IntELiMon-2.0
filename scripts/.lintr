@@ -1,0 +1,11 @@
+linters: linters_with_defaults(
+    line_length_linter(130L),
+    indentation_linter(hanging_indent_style = "never"),
+    semicolon_linter(allow_compound = TRUE),
+    brace_linter(allow_single_line = TRUE),
+    return_linter = NULL,
+    seq_linter = NULL,
+    object_name_linter = NULL,
+    object_usage_linter = NULL
+  )
+encoding: "UTF-8"

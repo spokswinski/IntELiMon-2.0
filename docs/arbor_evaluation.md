@@ -89,8 +89,8 @@ On the later field scans `fDim` follows stem density much more closely than the 
 - **Repeatability:** two stock runs gave identical DBH. Its code avoids platform-dependent
   shuffling. Thread-count and cross-platform results are untested, because
   `set_lidr_threads()` did not change arbor's thread count.
-- **Dependencies:** requires lidR >= 4.2.2, while production is locked to 4.1.1. It installs from
-  r-universe, and it imports `rgl`.
+- **Dependencies:** requires lidR >= 4.2.2. This was a conflict while production was locked to lidR 4.1.1; the project now
+  targets lidR 4.3.3 (DESCRIPTION), so arbor can run in the same session. It installs from r-universe, and it imports `rgl`.
 - **License:** GPL-3, the same as TreeLS and lidR.
 - **Stability:** one maintainer and frequent releases, so 2.0 should pin a version.
 

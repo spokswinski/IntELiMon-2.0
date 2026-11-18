@@ -9,12 +9,38 @@ processing, and paths to predictive modeling.
 [1.x scripts](https://github.com/spokswinski/IntELiMon-R-scripts) or the container on
 <https://www.wildfirecommons.org>.
 
+## Run
+
+Install the package from this folder, then run the pipeline script on one PTX file or a folder of them:
+
+```
+R CMD INSTALL .
+Rscript scripts/IntELiMon_2_0_0.R <input_file or input_dir> <output_dir>
+```
+
+The combined stem inventory (TreeLS stems plus arbor's trees, with a mature flag; [docs/stem_inventory.md](docs/stem_inventory.md)) needs
+the `arbor` package (1.1.5 or later, with lidR 4.3.3). Install it too, or set `stemInventory <- FALSE` in the script.
+
+The script is laid out like the 1.x scripts: user inputs, preliminary steps, functions, and the loop over scans. It writes the
+same products as 1.2.1 (`metrics`, `Inventory`, `Shrubs`, `Fuels`, `dtm`, `chm`, `las`) and keeps every 1.2.1 metric,
+with the new metrics added after them. A scan that fails is logged in `run_log.csv` and the next one is processed. See
+[docs/pipeline.md](docs/pipeline.md) for the options and what changed from 1.2.1.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
+| `scripts/` | `IntELiMon_2_0_0.R`, the automated pipeline |
+| `R/`, `src/` | The `IntELiMon` package: the TreeLS stem finding steps, spherical voxels, noise filter, fuel bed depth |
+| `tests/` | Package tests |
 | `legacy/` | Unmodified `IntELiMon_1_2_0_home_version.R`, the starting point and comparison baseline |
-| `docs/` | [Roadmap](docs/ROADMAP.md) and 1.x metric descriptions |
-| `benchmarks/` | Per-step timing of the legacy pipeline on real scans |
+| `docs/` | [Roadmap](docs/ROADMAP.md), 1.x metric descriptions and notes on each piece of work |
+| `benchmarks/` | Scripts that check, time and score the package and the pipeline on real scans |
+| `COPYING` | The GNU General Public License, version 3 |
 
 Scan data (`.ptx`, `.las`, `.tif`) is not stored in this repository.
+
+## License
+
+IntELiMon is licensed under the GNU General Public License, version 3 (`COPYING`). It contains code ported from
+[TreeLS](https://github.com/tiagodc/TreeLS) (Tiago de Conto, GPL >= 3) and bundles libnabo (BSD 3-clause, `src/LIBNABO_LICENSE`).

@@ -191,4 +191,4 @@ are in [metric_strategy.md](metric_strategy.md).
    models, so decide whether legacy metrics keep the fixed filter. See [noise_filter.md](noise_filter.md).
 9. **Metric set and retraining:** whether to recalculate all models and publish a smaller core set, which would
    replace decisions 5 and 8. See [metric_strategy.md](metric_strategy.md).
-10. **Package license:** the `IntELiMon` package has none chosen yet.
+10. **Package license:** decided 2026-11-13: GPL-3, because the ported TreeLS code is GPL >= 3. See `COPYING`. The leafR-derived LAD functions in the pipeline script need their original licence confirmed (leafR was archived on CRAN on 2026-03-21).

@@ -23,7 +23,7 @@ How the code was ported:
 
 ## Licences
 
-- TreeLS is licensed under GPL >= 3. Both ported files carry its copyright notice. Any IntELiMon build that includes them must be distributed under GPL >= 3, so the package `License` field needs to be compatible with that before release.
+- TreeLS is licensed under GPL >= 3. Both ported files carry its copyright notice. The package is licensed under GPL-3 (`DESCRIPTION`, `COPYING`), which satisfies that, and the other pieces it includes are compatible: libnabo (BSD 3-clause, below) and the lidR, data.table, terra and other packages it calls.
 - The neighbour search is libnabo, copied unchanged from the R package nabor 0.5.0. It is licensed under BSD 3-clause; see `src/LIBNABO_LICENSE`.
 
 ## Span rule for one-sided stems
@@ -77,6 +77,43 @@ What changed:
 - **Thinning** reads the coordinate columns directly.
 
 `threads` defaults to `lidR::get_lidr_threads()` in the parallel functions.
+
+## Guards for degenerate and merged fits
+
+Five scans added after the 18 field plots (AKWSP, AKYCP, CAYNP, NJPIP, TXBTP, no field inventory) showed two ways `tls_inventory` reports a stem that is not there. Both are options of `tls_inventory`, off by default so that the plain output stays TreeLS's, and the 2.0 pipeline script uses them for its span columns (`TBA_span` and the rest) only. The legacy columns are unchanged.
+
+| Guard | What it fixes |
+|---|---|
+| `min_points = 10` | A tree with fewer than 10 slice points is not reported. A circle through 3 or 4 nearly collinear points has a radius of metres: CAYNP, NJPIP and TXBTP each had one tree of 9,576, 14,070 and 4,235 cm, which made their basal area sums 7,207, 15,551 and 1,415 m2 |
+| `merged_stems = TRUE` | A tree map position between two stems gives one tree id to both. If the slice points form a second connected group (2 cm cells) of at least 10 points and 10% of the points, and the fit is at least 1.5 times the fit of the largest group, the tree is refitted to the largest group. The refits are drawn after all the reported fits and the random state is restored, so every tree that is not refitted keeps exactly its unguarded fit |
+
+On the 18 field plots (5 repeats, fixed filter), mean plot basal area is 18.77 m2/ha in the field:
+
+| Variant | Mean basal area (m2/ha) | Mean abs. error, trees of 10 cm or more (m2/ha) | DBH mean abs. error (cm) | Field trees found | Reported with no field tree |
+|---|---:|---:|---:|---:|---:|
+| `port` (production's fit) | 23.50 | 5.73 | 3.58 | 159 | 45 |
+| `port_guard` | 19.58 | 1.80 | 2.29 | 159 | 45 |
+| `port_rule` | 20.11 | 2.33 | 2.60 | 159 | 45 |
+| `port_rule_guard` | 19.47 | 1.69 | 2.29 | 159 | 45 |
+
+The guards change fits in 8 of the 18 scans: 7 trees each in GAFSQ_8714 (plot basal area 41.2 to 20.9 m2/ha; field 17.8) and GAFSQ_8715 (62.5 to 12.0; field 11.2), and one tree in each of six others. No tree had under 10 slice points in the 18 plots, so `min_points` changes nothing there. Detection is unchanged.
+
+On the five new scans the largest diameter falls from 46-128 cm (or thousands of cm) to 31-67 cm. Summed basal area, in m2 for the whole scan: AKYCP 2.15 to 0.80, CAYNP 7,206.73 to 3.62, NJPIP 15,550.85 to 1.02, TXBTP 1,415.11 to 1.31, AKWSP 0.74 to 0.61. These scans have no field data, so the diameters are not checked against ground truth. 36 of 294 trees in the 8 scans tested trigger the merged check (`benchmarks/merged_stems.R`), 20 of them in TXBTP.
+
+## Alaska scans: tree map misses
+
+In AKWSP and AKYCP the tree map holds 18 to 21 positions where arbor finds 85 and 73 trees of 4 m or more. The seeds are there (69 of 85 and 54 of 73 trees have 5 or more seed points at 2-4 m), but `tls_tree_map` drops every Hough pixel with fewer than `min_density` (0.1) times the points of the densest pixel, and in a dense scene a few seed-rich spots set that bar too high. With `min_density = 0.02` AKWSP has 60 map positions (46 of arbor's 85 trees in the map, from 18) and AKYCP 58 (31 of 73, from 12). The seed window, `max_d`, pixel size and height step changed little (`benchmarks/seed_diagnosis.R`, `benchmarks/seed_map_sweep.R`). The default is unchanged, because on the 18 field plots the lower value does not help (5 repeats, fixed filter, `field_port_stems.R` with an eighth argument of 0.02):
+
+| Tree map `min_density` | Field trees found of 181 | Reported with no field tree | of which 10 cm or more | DBH mean abs. error (cm) | Mean plot basal area (m2/ha, field 18.77) | Basal area abs. error, trees of 10 cm or more (m2/ha) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.1 (default), span rule and guards | 159 | 45 | 26 | 2.29 | 19.47 | 1.69 |
+| 0.05, span rule and guards | 160 | 49 | 28 | 2.56 | 20.62 | 2.64 |
+| 0.02, span rule and guards | 157 | 60 | 39 | 2.52 | 21.77 | 3.64 |
+| 0.1, production's fit | 159 | 45 | 27 | 3.58 | 23.50 | 5.73 |
+| 0.05, production's fit | 160 | 50 | 30 | 4.47 | 43.20 | 25.22 |
+| 0.02, production's fit | 157 | 60 | 43 | 3.69 | 26.93 | 8.83 |
+
+At 0.02 the tree map finds 2 fewer field trees and adds 15 reported trees that match no field tree. At 0.05 it finds 1 more field tree than the default and adds 4 reported trees with no field tree, and the span rule and guards bring the basal area error from 1.69 to 2.64 m2/ha. With production's fit and no guards, 0.05 gives 404 m2/ha in plot 8715 (field 11.2), which the guards bring to 16.5. Plot basal area gets worse in 5 plots (2455 goes from 21.2 to 41.6 m2/ha, field 15.1), and the mean tree count error rises from 0.72 to 1.11 trees per plot. Whether the extra Alaska positions are real stems is not settled, since those scans have no field data. The lower value is only in the `treels_dens_id` field of the QA LAS files.
 
 ## Checks
 
