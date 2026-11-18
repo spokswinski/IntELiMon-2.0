@@ -36,7 +36,8 @@
 #                  position, DBH in cm, height and a Mature column (Y at a DBH of 10 cm or more). Only the Y stems count towards
 #                  the basal area. Written to Inventory/<scan>_stem_map.csv, next to the 1.2.1 style _inv.csv, which is unchanged.
 #                  Metrics columns stems_n, stems_mature, stems_sapling, TBA_stems, Basalarea_stems and MDBH_stems summarise it.
-#                  Needs the arbor package (1.1.5 or later); set stemInventory to FALSE to run without it.
+#                  arbor's wood and instance steps are part of the IntELiMon package. The arbor package (1.1.5 or later) is only
+#                  used for the QSM diameters of arbor's trees; set stemInventory to FALSE to skip the whole inventory.
 # Stem LAS (optional) - las/<scan>_stems.las: the normalized cloud with the stems of each finder and of the combined map, and
 #                  Classification 20 for mature stem points and 21 for sapling stem points.
 #
@@ -108,7 +109,7 @@
   seed <- 1               # Seed of the random number generator at the start of each scan, so the stem fits repeat exactly
   # (1.2.1 had none, and its stem results changed from run to run)
   threads <- parallel::detectCores()  # Threads for the IntELiMon steps. Use fewer on a shared computer
-  stemInventory <- TRUE   # TRUE: also run arbor and write the combined stem map (needs the arbor package; about 20 s and 1.5 GB
+  stemInventory <- TRUE   # TRUE: also run arbor and write the combined stem map (about 20 s and 1.5 GB
   # more per scan, docs/stem_inventory.md). FALSE: only the 1.2.1 and span rule stem columns
   skipFinished <- FALSE   # TRUE: skip scans whose metrics file already exists in outDir, to resume an interrupted run
   writeLasFiles <- TRUE   # Write the point cloud of each scan (about 200 MB), and with stemInventory the stem LAS (about 250 MB)
@@ -125,7 +126,8 @@
   if (length(missingPackages) > 0) stop("required packages are not installed: ", paste(missingPackages, collapse = ", "))
   stopifnot(noiseFilter %in% c("fixed", "adaptive"))
   if (stemInventory && !requireNamespace("arbor", quietly = TRUE)) {
-    stop("stemInventory is TRUE but the arbor package is not installed: install it, or set stemInventory <- FALSE")
+    message("The arbor package is not installed: its QSM diameters are not used, and the diameters of the trees only arbor found ",
+      "come from the circle fit (more mature stems with no field tree; docs/stem_inventory.md)")
   }
 
   library(dplyr) # required

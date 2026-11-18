@@ -1,38 +1,41 @@
 # One stem inventory from the TreeLS stem steps and arbor's tree instances, with a mature flag. Method, rules and field scores:
-# docs/stem_inventory.md. arbor is a suggested package: only tls_arbor_trees() needs it.
+# docs/stem_inventory.md. arbor is a suggested package: only the QSM diameters in tls_arbor_trees() need it.
 
-#' Trees found by arbor in one scan
+#' Trees found by arbor's steps in one scan
 #'
-#' Runs arbor from the scan to its QSM: homogenisation, ground, wood likelihood, semantic classes, seeds, instances and the
-#' diameter at breast height of each tree (trees of 2 m or more).
+#' Runs [tls_arbor_segment()] (arbor's wood and instance steps, carried in this package) on the scan. The diameter at breast
+#' height of each tree comes from arbor's QSM when the arbor package is installed (and `qsm` is `TRUE`). Without it the trees
+#' have no arbor diameter, and [tls_combine_stems()] uses the circle fit of their points.
 #'
 #' @param file A LAS file of the scan.
-#' @param params arbor parameters, `arbor::arbor_parameters_default` when `NULL`.
-#' @return A list. `trees` is a data.table of `treeID`, `dbh_cm` (arbor's own diameter), `x`, `y` and `H`. `points` is a
-#'   data.table of the scan's `X`, `Y`, `Z`, the `treeID` of each point (0 for none) and `foliage` (0 for wood).
+#' @param params Parameters from [tls_arbor_params()].
+#' @param qsm Use the arbor package for the diameters, `TRUE` when it is installed.
+#' @return A list. `trees` is a data.table of `treeID`, `dbh_cm` (arbor's own diameter, `NA` without arbor), `x`, `y` and `H`
+#'   for the trees of 2 m or more. `points` is a data.table of the scan's `X`, `Y`, `Z`, the `treeID` of each point (0 for none)
+#'   and `foliage` (0 for wood).
 #' @export
-tls_arbor_trees <- function(file, params = NULL) {
-  if (!requireNamespace("arbor", quietly = TRUE)) {
-    stop("the arbor package (1.1.5 or later) is needed for the combined stem inventory")
-  }
-  if (is.null(params)) params <- arbor::arbor_parameters_default
+tls_arbor_trees <- function(file, params = tls_arbor_params(), qsm = requireNamespace("arbor", quietly = TRUE)) {
   las <- lidR::readTLSLAS(file, select = "xyz")
-  las <- arbor::hybrid_homogeneization(las)
-  las <- arbor::segment_ground(las, params)
-  las <- arbor::wood_likelihood(las, params)
-  las <- arbor::segment_semantic(las, params)
-  seeds <- arbor::find_seeds(las, params)
-  las <- arbor::segment_instance(las, seeds, params)
-  rm(seeds)
-  q <- arbor::qsf(lidR::filter_poi(las, treeID > 0), min_height = 2)
-  dbh <- data.table::as.data.table(arbor::qsm_dbh(q))
-  stats <- data.table::as.data.table(arbor::qsm_stats(q))
+  las <- tls_arbor_segment(las, params)
   d <- las@data
   tree <- data.table::fifelse(is.na(d$treeID), 0L, as.integer(d$treeID))
   points <- data.table::data.table(X = d$X, Y = d$Y, Z = d$Z, treeID = tree, foliage = as.integer(d$foliage))
-  rm(las, d, q)
-  m <- match(dbh$treeID, stats$treeID)
-  trees <- data.table::data.table(treeID = as.integer(dbh$treeID), dbh_cm = dbh$dbh * 100, x = dbh$x, y = dbh$y, H = stats$H[m])
+  if (qsm) {
+    q <- arbor::qsf(lidR::filter_poi(las, treeID > 0), min_height = 2)
+    dbh <- data.table::as.data.table(arbor::qsm_dbh(q))
+    stats <- data.table::as.data.table(arbor::qsm_stats(q))
+    m <- match(dbh$treeID, stats$treeID)
+    trees <- data.table::data.table(treeID = as.integer(dbh$treeID), dbh_cm = dbh$dbh * 100, x = dbh$x, y = dbh$y, H = stats$H[m])
+  } else {
+    t <- data.table::data.table(treeID = tree, X = d$X, Y = d$Y, hag = d$hag, wood = d$foliage == 0L)[tree > 0]
+    heights <- t[, list(H = max(hag)), by = "treeID"]
+    low <- t[t$wood & t$hag < 2, list(x = stats::median(X), y = stats::median(Y)), by = "treeID"]
+    trees <- merge(heights, low, by = "treeID")
+    trees <- trees[trees$H >= 2]
+    trees$dbh_cm <- NA_real_
+    trees <- trees[, c("treeID", "dbh_cm", "x", "y", "H")]
+  }
+  rm(las, d)
   list(trees = trees, points = points)
 }
 
@@ -92,7 +95,8 @@ tls_arbor_stem_points <- function(las, min_h = 2, min_points = 10L, dh = 1.3, dw
 #' @param inv_tls [tls_inventory()] of the TreeLS stem points, with `min_points` or `merged_stems` set so it has `NSlice`.
 #'   `NULL` for none.
 #' @param inv_arb [tls_inventory()] of [tls_arbor_stem_points()], or `NULL`.
-#' @param arbor_trees The `trees` of [tls_arbor_trees()].
+#' @param arbor_trees The `trees` of [tls_arbor_trees()]. A tree with no arbor diameter takes the circle fit, which finds more
+#'   mature stems and more that match no field tree (docs/stem_inventory.md, rule `r2`).
 #' @param mature_cm Smallest diameter of a mature stem, in centimetres.
 #' @param add_dist An arbor tree this close to a TreeLS stem is the same stem, in metres.
 #' @param max_cm_per_m Greatest plausible diameter per metre of tree height, in centimetres. 99% of the TreeLS stems of the
@@ -122,7 +126,7 @@ tls_combine_stems <- function(inv_tls, inv_arb, arbor_trees, mature_cm = 10, add
   py <- data.table::fifelse(is.na(fit), at$y, from_fit("Y"))
   h <- data.table::fifelse(is.na(fit), at$H, from_fit("H"))
   n_slice <- if (is.null(inv_arb)) rep(NA_integer_, nrow(at)) else as.integer(inv_arb$NSlice[fit])
-  dbh <- data.table::fifelse(at$dbh_cm < mature_cm, at$dbh_cm, fit_cm)
+  dbh <- data.table::fifelse(is.na(at$dbh_cm) | at$dbh_cm >= mature_cm, fit_cm, at$dbh_cm)
   match_tls <- vapply(seq_len(nrow(at)), function(i) {
     if (!n_tls) return(NA_integer_)
     dd <- sqrt((tls$X - px[i])^2 + (tls$Y - py[i])^2)
@@ -136,6 +140,7 @@ tls_combine_stems <- function(inv_tls, inv_arb, arbor_trees, mature_cm = 10, add
   )
   no_fit <- is.na(added$DBH_cm) & !is.na(at$dbh_cm[add]) & at$dbh_cm[add] >= mature_cm
   added$Flag[no_fit] <- "arbor DBH of 10 cm or more with no TreeLS fit"
+  added$Flag[is.na(added$DBH_cm) & is.na(at$dbh_cm[add])] <- "no arbor DBH and no TreeLS fit"
   # a diameter its height cannot support (130 cm on a 4 m tree) is dropped: the stem stays in the list, with no diameter
   silly <- !is.na(added$DBH_cm) & !is.na(added$H_m) & added$DBH_cm > max_cm_per_m * added$H_m
   added$DBH_cm[silly] <- NA_real_

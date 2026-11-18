@@ -1,3 +1,70 @@
 CXX_STD = CXX17
+# The arbor sources in src/arbor are built with arbor's own flags and include folders (see src/arbor/NOTICE)
+# arbor's flags and include folders apply to the arbor objects only
+ARBOR_CPPFLAGS = -DUSING_R -DNDEBUG \
+  -I./arbor \
+  -I./arbor/utils \
+  -I./arbor/pointcloud \
+  -I./arbor/api \
+  -I./arbor/segment \
+  -I./arbor/seed \
+  -I./arbor/dtm \
+  -I./arbor/fitting \
+  -I./arbor/nanoflann \
+  -I./arbor/vendor \
+  -I./arbor/vendor/ptd \
+  -I./arbor/R
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS) -Wno-ignored-attributes -I.
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
+
+arbor_exports.o arbor/%.o: PKG_CPPFLAGS = $(ARBOR_CPPFLAGS)
+
+OBJECTS = \
+  RcppExports.o \
+  arbor_exports.o \
+  brute_force_cpu.o \
+  grid_steps.o \
+  kdtree_cpu.o \
+  nabo.o \
+  ptx_counts.o \
+  treels_port.o \
+  arbor/pointcloud/PointCloudDataFrame.o \
+  arbor/vendor/ptd/PTD.o \
+  arbor/vendor/hporro/pred3d.o \
+  arbor/vendor/hporro/delaunay.o \
+  arbor/vendor/hporro/index.o \
+  arbor/vendor/dbscan/dbscan.o \
+  arbor/R/RcppApi_wrappers.o \
+  arbor/R/RcppApi_segment.o \
+  arbor/R/RcppApi_params.o \
+  arbor/R/RcppApi_tools.o \
+  arbor/seed/SeedDetector.o \
+  arbor/seed/find_seeds_api.o \
+  arbor/seed/SeedDetector_cage.o \
+  arbor/seed/SeedDetector_circle.o \
+  arbor/segment/segment_semantic_api.o \
+  arbor/segment/segment_woodlikelihood_api.o \
+  arbor/segment/Graph.o \
+  arbor/segment/GraphBuilder.o \
+  arbor/segment/segment_instance_api.o \
+  arbor/segment/segment_ground_api.o \
+  arbor/segment/segment_overfitting.o \
+  arbor/segment/segment_flag_api.o \
+  arbor/dtm/dtm.o \
+  arbor/utils/services.o \
+  arbor/utils/homogeneization.o \
+  arbor/utils/knn.o \
+  arbor/utils/progress.o \
+  arbor/utils/Grid3D.o \
+  arbor/utils/sor.o \
+  arbor/utils/anisotopy.o \
+  arbor/utils/ransac.o \
+  arbor/utils/smooth3d.o \
+  arbor/utils/allometry.o \
+  arbor/utils/Polygon.o \
+  arbor/fitting/fitting_fourier.o \
+  arbor/fitting/fitting_ellipse.o \
+  arbor/fitting/fitting_circle.o \
+  arbor/fitting/fitting_multicircle.o \
+  arbor/fitting/fitting_orbicular.o \
+  arbor/fitting/fitting_polynomial.o

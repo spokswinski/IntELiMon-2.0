@@ -241,3 +241,36 @@ test_that("the stem inventory of a cloud labels the points of the combined stems
   # the random number generator is where the call found it
   expect_identical(get(".Random.seed", envir = globalenv()), state)
 })
+
+test_that("a tree with no arbor diameter takes the circle fit", {
+  trees <- rbind(arbor_tree(1L, NA_real_, 0, 5), arbor_tree(2L, NA_real_, 5, 0))
+  s <- tls_combine_stems(NULL, tls_fit(1, 0, 5, 0.1), trees)
+  expect_equal(s$DBH_cm, c(20, NA))
+  expect_equal(s$Mature, c("Y", "N"))
+  expect_equal(s$Flag, c("", "no arbor DBH and no TreeLS fit"))
+})
+
+test_that("the ported arbor steps find trees in a synthetic scan", {
+  set.seed(42)
+  stem <- function(x, y, r, n) {
+    a <- stats::runif(n, 0, 2 * pi)
+    cbind(x + r * cos(a) + stats::rnorm(n, 0, 0.002), y + r * sin(a) + stats::rnorm(n, 0, 0.002), stats::runif(n, 0, 8))
+  }
+  ground <- cbind(stats::runif(30000, -8, 8), stats::runif(30000, -8, 8), stats::rnorm(30000, 0, 0.005))
+  xyz <- rbind(stem(-2, 3, 0.15, 20000), stem(3, -2, 0.12, 20000), ground)
+  file <- tempfile(fileext = ".las")
+  las <- suppressMessages(lidR::LAS(data.table::data.table(X = xyz[, 1], Y = xyz[, 2], Z = xyz[, 3])))
+  lidR::writeLAS(las, file)
+  res <- suppressMessages(tls_arbor_trees(file, qsm = FALSE))
+  trees <- res$trees[order(res$trees$x)]
+  expect_equal(nrow(trees), 2L)
+  expect_equal(trees$x, c(-2, 3), tolerance = 0.02)
+  expect_equal(trees$y, c(3, -2), tolerance = 0.02)
+  expect_equal(trees$H, c(8, 8), tolerance = 0.05)
+  expect_true(all(is.na(trees$dbh_cm)))
+  # the cloud is thinned and reordered: the points are matched to the stems by position
+  pts <- res$points
+  axis <- pmin(sqrt((pts$X + 2)^2 + (pts$Y - 3)^2), sqrt((pts$X - 3)^2 + (pts$Y + 2)^2))
+  expect_gt(mean(pts$treeID[axis < 0.3 & pts$Z > 1] > 0), 0.9)
+  expect_gt(mean(pts$treeID[axis > 0.5] == 0), 0.99)
+})

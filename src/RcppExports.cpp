@@ -12,6 +12,163 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// getThreads
+int getThreads();
+RcppExport SEXP _IntELiMon_getThreads() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    rcpp_result_gen = Rcpp::wrap(getThreads());
+    return rcpp_result_gen;
+END_RCPP
+}
+// default_arbor_params_cpp
+Rcpp::List default_arbor_params_cpp();
+RcppExport SEXP _IntELiMon_default_arbor_params_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    rcpp_result_gen = Rcpp::wrap(default_arbor_params_cpp());
+    return rcpp_result_gen;
+END_RCPP
+}
+// C_homogeneization
+Rcpp::LogicalVector C_homogeneization(Rcpp::DataFrame df, double res, bool hybrid);
+RcppExport SEXP _IntELiMon_C_homogeneization(SEXP dfSEXP, SEXP resSEXP, SEXP hybridSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type df(dfSEXP);
+    Rcpp::traits::input_parameter< double >::type res(resSEXP);
+    Rcpp::traits::input_parameter< bool >::type hybrid(hybridSEXP);
+    rcpp_result_gen = Rcpp::wrap(C_homogeneization(df, res, hybrid));
+    return rcpp_result_gen;
+END_RCPP
+}
+// C_scoped_partition
+Rcpp::List C_scoped_partition(Rcpp::DataFrame df, double cut, bool fail);
+RcppExport SEXP _IntELiMon_C_scoped_partition(SEXP dfSEXP, SEXP cutSEXP, SEXP failSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type df(dfSEXP);
+    Rcpp::traits::input_parameter< double >::type cut(cutSEXP);
+    Rcpp::traits::input_parameter< bool >::type fail(failSEXP);
+    rcpp_result_gen = Rcpp::wrap(C_scoped_partition(df, cut, fail));
+    return rcpp_result_gen;
+END_RCPP
+}
+// segment_ground_cpp
+void segment_ground_cpp(Rcpp::DataFrame core, Rcpp::List params);
+RcppExport SEXP _IntELiMon_segment_ground_cpp(SEXP coreSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    segment_ground_cpp(core, params);
+    return R_NilValue;
+END_RCPP
+}
+// wood_likelihood_cpp
+void wood_likelihood_cpp(Rcpp::DataFrame core, Rcpp::List params);
+RcppExport SEXP _IntELiMon_wood_likelihood_cpp(SEXP coreSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    wood_likelihood_cpp(core, params);
+    return R_NilValue;
+END_RCPP
+}
+// segment_semantic_cpp
+void segment_semantic_cpp(Rcpp::DataFrame core, Rcpp::List params);
+RcppExport SEXP _IntELiMon_segment_semantic_cpp(SEXP coreSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    segment_semantic_cpp(core, params);
+    return R_NilValue;
+END_RCPP
+}
+// segment_instance_cpp
+void segment_instance_cpp(Rcpp::DataFrame core, Rcpp::DataFrame seeds, Rcpp::List params);
+RcppExport SEXP _IntELiMon_segment_instance_cpp(SEXP coreSEXP, SEXP seedsSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    segment_instance_cpp(core, seeds, params);
+    return R_NilValue;
+END_RCPP
+}
+// colorize_trees_cpp
+void colorize_trees_cpp(Rcpp::DataFrame core, bool dark);
+RcppExport SEXP _IntELiMon_colorize_trees_cpp(SEXP coreSEXP, SEXP darkSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< bool >::type dark(darkSEXP);
+    colorize_trees_cpp(core, dark);
+    return R_NilValue;
+END_RCPP
+}
+// flag_small_trees_cpp
+void flag_small_trees_cpp(Rcpp::DataFrame core, double max_height);
+RcppExport SEXP _IntELiMon_flag_small_trees_cpp(SEXP coreSEXP, SEXP max_heightSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< double >::type max_height(max_heightSEXP);
+    flag_small_trees_cpp(core, max_height);
+    return R_NilValue;
+END_RCPP
+}
+// flag_buffer_cpp
+void flag_buffer_cpp(Rcpp::DataFrame core, Rcpp::Nullable<Rcpp::DataFrame> seeds, double buffer);
+RcppExport SEXP _IntELiMon_flag_buffer_cpp(SEXP coreSEXP, SEXP seedsSEXP, SEXP bufferSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::DataFrame> >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< double >::type buffer(bufferSEXP);
+    flag_buffer_cpp(core, seeds, buffer);
+    return R_NilValue;
+END_RCPP
+}
+// flag_buffer_polygon_cpp
+void flag_buffer_polygon_cpp(Rcpp::DataFrame core, Rcpp::Nullable<Rcpp::DataFrame> seeds, Rcpp::NumericVector x, Rcpp::NumericVector y);
+RcppExport SEXP _IntELiMon_flag_buffer_polygon_cpp(SEXP coreSEXP, SEXP seedsSEXP, SEXP xSEXP, SEXP ySEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::DataFrame> >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type y(ySEXP);
+    flag_buffer_polygon_cpp(core, seeds, x, y);
+    return R_NilValue;
+END_RCPP
+}
+// find_seeds_cpp
+Rcpp::DataFrame find_seeds_cpp(Rcpp::DataFrame core, Rcpp::List params);
+RcppExport SEXP _IntELiMon_find_seeds_cpp(SEXP coreSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type core(coreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    rcpp_result_gen = Rcpp::wrap(find_seeds_cpp(core, params));
+    return rcpp_result_gen;
+END_RCPP
+}
+// C_match_instances
+Rcpp::List C_match_instances(Rcpp::DataFrame df);
+RcppExport SEXP _IntELiMon_C_match_instances(SEXP dfSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type df(dfSEXP);
+    rcpp_result_gen = Rcpp::wrap(C_match_instances(df));
+    return rcpp_result_gen;
+END_RCPP
+}
+// C_merge_instances
+void C_merge_instances(Rcpp::List match_result, Rcpp::DataFrame df);
+RcppExport SEXP _IntELiMon_C_merge_instances(SEXP match_resultSEXP, SEXP dfSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< Rcpp::List >::type match_result(match_resultSEXP);
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type df(dfSEXP);
+    C_merge_instances(match_result, df);
+    return R_NilValue;
+END_RCPP
+}
 // nn_grid_keep
 LogicalVector nn_grid_keep(NumericVector X, NumericVector Y, NumericVector Z, int n, double threshold, int threads);
 RcppExport SEXP _IntELiMon_nn_grid_keep(SEXP XSEXP, SEXP YSEXP, SEXP ZSEXP, SEXP nSEXP, SEXP thresholdSEXP, SEXP threadsSEXP) {
@@ -224,6 +381,21 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_IntELiMon_getThreads", (DL_FUNC) &_IntELiMon_getThreads, 0},
+    {"_IntELiMon_default_arbor_params_cpp", (DL_FUNC) &_IntELiMon_default_arbor_params_cpp, 0},
+    {"_IntELiMon_C_homogeneization", (DL_FUNC) &_IntELiMon_C_homogeneization, 3},
+    {"_IntELiMon_C_scoped_partition", (DL_FUNC) &_IntELiMon_C_scoped_partition, 3},
+    {"_IntELiMon_segment_ground_cpp", (DL_FUNC) &_IntELiMon_segment_ground_cpp, 2},
+    {"_IntELiMon_wood_likelihood_cpp", (DL_FUNC) &_IntELiMon_wood_likelihood_cpp, 2},
+    {"_IntELiMon_segment_semantic_cpp", (DL_FUNC) &_IntELiMon_segment_semantic_cpp, 2},
+    {"_IntELiMon_segment_instance_cpp", (DL_FUNC) &_IntELiMon_segment_instance_cpp, 3},
+    {"_IntELiMon_colorize_trees_cpp", (DL_FUNC) &_IntELiMon_colorize_trees_cpp, 2},
+    {"_IntELiMon_flag_small_trees_cpp", (DL_FUNC) &_IntELiMon_flag_small_trees_cpp, 2},
+    {"_IntELiMon_flag_buffer_cpp", (DL_FUNC) &_IntELiMon_flag_buffer_cpp, 3},
+    {"_IntELiMon_flag_buffer_polygon_cpp", (DL_FUNC) &_IntELiMon_flag_buffer_polygon_cpp, 4},
+    {"_IntELiMon_find_seeds_cpp", (DL_FUNC) &_IntELiMon_find_seeds_cpp, 2},
+    {"_IntELiMon_C_match_instances", (DL_FUNC) &_IntELiMon_C_match_instances, 1},
+    {"_IntELiMon_C_merge_instances", (DL_FUNC) &_IntELiMon_C_merge_instances, 2},
     {"_IntELiMon_nn_grid_keep", (DL_FUNC) &_IntELiMon_nn_grid_keep, 6},
     {"_IntELiMon_tls_voxel_counts", (DL_FUNC) &_IntELiMon_tls_voxel_counts, 5},
     {"_IntELiMon_ptx_counts_cpp", (DL_FUNC) &_IntELiMon_ptx_counts_cpp, 4},

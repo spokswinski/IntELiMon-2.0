@@ -4,6 +4,8 @@ Title: Terrestrial Lidar Fuels Monitoring Metrics
 Version: 2.0.0.9000
 Authors@R: c(
     person("Scott", "Pokswinski", role = c("aut", "cre", "cph"), email = "spokswinski@newmexicoconsortium.org"),
+    person("Jean-Romain", "Roussel", role = c("ctb", "cph"),
+           comment = "Author of arbor, whose wood and instance steps are in src/arbor and R/arbor_stages.R"),
     person("Tiago", "de Conto", role = c("ctb", "cph"),
            comment = "Author of TreeLS, ported in R/treels_port.R and src/treels_port.cpp"),
     person("Stephane", "Magnenat", role = c("ctb", "cph"), comment = "Author of libnabo, bundled in src/"),
