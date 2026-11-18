@@ -13,7 +13,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::lintr, any::testthat, any::sf, any::raster, any::dplyr
-          needs: check
+          dependencies: '"hard"'
       - name: Lint
         shell: Rscript {0}
         run: |
