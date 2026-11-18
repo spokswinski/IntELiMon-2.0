@@ -1,0 +1,28 @@
+name: lint-and-test
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::lintr, any::testthat, any::sf, any::raster, any::dplyr
+          needs: check
+      - name: Lint
+        shell: Rscript {0}
+        run: |
+          library(lintr)
+          l <- lint_package(linters = linters_with_defaults(line_length_linter(130L),
+            object_name_linter(styles = c("snake_case", "symbols", "SNAKE_CASE")), object_usage_linter = NULL))
+          print(l)
+          if (length(l)) quit(status = 1)
+      - name: Install and test
+        run: |
+          R CMD INSTALL .
+          Rscript -e 'testthat::test_local(stop_on_failure = TRUE)'

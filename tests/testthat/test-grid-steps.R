@@ -41,3 +41,27 @@ test_that("voxel counts equal the number of points voxel thinning keeps", {
   kept <- vapply(sizes, function(s) sum(IntELiMon:::.tls_thin_xyz(xyz[, 1], xyz[, 2], xyz[, 3], s)), numeric(1))
   expect_identical(as.numeric(IntELiMon:::.tls_voxel_counts(xyz[, 1], xyz[, 2], xyz[, 3], sizes, 2L)), kept)
 })
+
+test_that("nn_filter keeps the points production's nnFilter2 and nnFilter3 keep", {
+  xyz <- grid_cloud()
+  las <- suppressMessages(lidR::LAS(data.frame(X = xyz[, 1], Y = xyz[, 2], Z = xyz[, 3], Intensity = seq_len(nrow(xyz)))))
+  # A LAS object rounds coordinates to its scale factor, so the reference uses the coordinates it holds
+  xyz <- as.matrix(las@data[, c("X", "Y", "Z")])
+  for (n in c(2L, 15L)) {
+    near <- nabor::knn(xyz, k = n + 1L)$nn.dists[, -1L, drop = FALSE]
+    expect_identical(as.integer(nn_filter(las, 0.05, n)$Intensity), which(rowSums(near >= 0.05) == 0L))
+  }
+  # Adaptive: the distance follows noise_threshold() with the scanner at the origin
+  near <- nabor::knn(xyz, k = 3L)$nn.dists[, -1L]
+  limit <- noise_threshold(sqrt(rowSums(xyz^2)))
+  expect_identical(as.integer(nn_filter(las, adaptive = TRUE)$Intensity), which(rowSums(near >= limit) == 0L))
+  expect_identical(nn_filter(las, threads = 1L)@data, nn_filter(las, threads = 3L)@data)
+})
+
+test_that("tls_voxel_counts equals the points tls_voxel_sample keeps", {
+  xyz <- grid_cloud()
+  las <- suppressMessages(lidR::LAS(data.frame(X = xyz[, 1], Y = xyz[, 2], Z = xyz[, 3])))
+  sizes <- c(0.02, 0.1, 0.4, 3.2)
+  kept <- vapply(sizes, function(s) lidR::npoints(tls_voxel_sample(las, s)), numeric(1))
+  expect_identical(as.numeric(tls_voxel_counts(las, sizes, 2L)), kept)
+})

@@ -33,6 +33,10 @@ ptx_counts_cpp <- function(path, agg_factor, bin_res, n_bins) {
     .Call(`_IntELiMon_tls_cluster_span`, x, y, cell)
 }
 
+.tls_cluster_groups <- function(x, y, cell = 0.02) {
+    .Call(`_IntELiMon_tls_cluster_groups`, x, y, cell)
+}
+
 .tls_point_metrics_fill <- function(X, Y, Z, idx, offset, which, out, threads = 1L) {
     invisible(.Call(`_IntELiMon_tls_point_metrics_fill`, X, Y, Z, idx, offset, which, out, threads))
 }

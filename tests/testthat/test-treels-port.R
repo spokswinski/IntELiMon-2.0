@@ -116,3 +116,128 @@ test_that("the span rule is off by default and only replaces flagged fits", {
   expect_false(any(ruled$SpanRule))
   expect_identical(ruled[, names(plain), with = FALSE], plain)
 })
+
+guard_plot <- function() {
+  set.seed(7)
+  ring <- function(x, y, r, n) {
+    a <- stats::runif(n, 0, 2 * pi)
+    cbind(x + r * cos(a), y + r * sin(a))
+  }
+  xy <- rbind(ring(0, 0, 0.15, 400), # tree 1: one clean stem
+              ring(5, 0, 0.15, 400), ring(5.45, 0, 0.05, 150), # tree 2: two stems under one tree id
+              ring(10, 0, 0.1, 3)) # tree 3: three points only
+  id <- rep(1:4, c(400, 400, 150, 3))
+  id[id == 3L] <- 2L
+  id[id == 4L] <- 3L
+  d <- data.table::data.table(X = xy[, 1], Y = xy[, 2], Z = stats::runif(nrow(xy), 1.1, 1.5), TreeID = id, Stem = TRUE)
+  las <- suppressMessages(lidR::LAS(d[, c("X", "Y", "Z")]))
+  las@data$TreeID <- id
+  las@data$Stem <- TRUE
+  las
+}
+
+test_that("the cluster groups number connected points by group size", {
+  a <- seq(0, pi, length.out = 400)
+  x <- c(1.5, 1.52, 0.1 * cos(a), 3, 3.01, 3.02)
+  y <- c(0, 0, 0.1 * sin(a), 0, 0, 0)
+  g <- IntELiMon:::.tls_cluster_groups(x, y, 0.02)
+  expect_equal(g, c(3L, 3L, rep(1L, 400), 2L, 2L, 2L))
+})
+
+test_that("the guards are off by default and leave unflagged trees as TreeLS fits them", {
+  las <- guard_plot()
+  set.seed(5)
+  plain <- tls_inventory(las)
+  expect_identical(names(plain), c("TreeID", "X", "Y", "Radius", "Error", "H", "h_radius"))
+  set.seed(5)
+  guarded <- tls_inventory(las, min_points = 10L, merged_stems = TRUE)
+  expect_true(all(c("NSlice", "Merged") %in% names(guarded)))
+  # The clean stem keeps its fit exactly
+  expect_identical(guarded[TreeID == 1, names(plain), with = FALSE], plain[TreeID == 1])
+})
+
+test_that("a tree with too few slice points is not reported", {
+  las <- guard_plot()
+  set.seed(5)
+  expect_equal(nrow(tls_inventory(las)), 3L)
+  set.seed(5)
+  guarded <- tls_inventory(las, min_points = 10L)
+  expect_equal(guarded$TreeID, c(1L, 2L))
+  expect_equal(guarded$NSlice, c(400L, 550L))
+})
+
+test_that("two stems under one tree id are refitted to the larger stem", {
+  las <- guard_plot()
+  set.seed(5)
+  plain <- tls_inventory(las)
+  set.seed(5)
+  guarded <- tls_inventory(las, merged_stems = TRUE)
+  expect_gt(plain[TreeID == 2]$Radius, 0.2)
+  expect_equal(guarded[TreeID == 2]$Radius, 0.15, tolerance = 0.01)
+  expect_equal(guarded[TreeID == 2]$X, 5, tolerance = 0.01)
+  expect_equal(guarded$Merged, c(FALSE, TRUE, FALSE))
+})
+
+# ---- combined stem inventory (R/stem_inventory.R)
+arbor_tree <- function(id, dbh_cm, x, y, H = 6) data.table::data.table(treeID = id, dbh_cm = dbh_cm, x = x, y = y, H = H)
+tls_fit <- function(id, x, y, radius, h = 6, n = 50L) {
+  data.table::data.table(TreeID = id, X = x, Y = y, Radius = radius, Error = 0, H = h, h_radius = 1.3, NSlice = n)
+}
+
+test_that("the combined list keeps TreeLS stems, adds unmatched arbor trees and flags mature stems", {
+  inv_tls <- tls_fit(c(1, 2), c(-2, 2.5), c(1, -1.5), c(0.15, 0.10))
+  trees <- rbind(arbor_tree(1L, 30, -2.1, 1.05), arbor_tree(2L, 20, 2.5, -1.5), arbor_tree(3L, 5, 4, 4, 3))
+  s <- tls_combine_stems(inv_tls, NULL, trees)
+  expect_equal(nrow(s), 3L)
+  expect_equal(s$Source, c("treels", "treels", "arbor"))
+  expect_equal(s$StemID, c(1L, 2L, 100003L))
+  expect_equal(s$Arbor_ID[1:2], c(1L, 2L))
+  expect_equal(s$DBH_cm, c(30, 20, 5))
+  expect_equal(s$Mature, c("Y", "Y", "N"))
+})
+
+test_that("an arbor stem of 10 cm or more takes the circle fit, or no diameter without one", {
+  trees <- rbind(arbor_tree(1L, 5, 0, 5), arbor_tree(2L, 25, 5, 0), arbor_tree(3L, 40, -5, 0), arbor_tree(4L, 14, 0, -5))
+  inv_arb <- tls_fit(c(1, 2), c(0, 5), c(5, 0), c(0.2, 0.08))
+  s <- tls_combine_stems(NULL, inv_arb, trees)
+  # tree 1: arbor's 5 cm kept although the fit says 40; tree 2: the fit, 16 cm; trees 3 and 4: no fit
+  expect_equal(s$DBH_cm, c(5, 16, NA, NA))
+  expect_equal(s$Mature, c("N", "Y", "N", "N"))
+  expect_equal(s$Flag[3:4], rep("arbor DBH of 10 cm or more with no TreeLS fit", 2))
+  expect_equal(s$Flag[1:2], c("", ""))
+})
+
+test_that("a diameter the height cannot support is dropped", {
+  inv_arb <- tls_fit(1, 0, 5, 0.7, h = 3)
+  s <- tls_combine_stems(NULL, inv_arb, arbor_tree(1L, 140, 0, 5, 3))
+  expect_true(is.na(s$DBH_cm))
+  expect_equal(s$Flag, "DBH not plausible for the height")
+  expect_equal(s$Mature, "N")
+})
+
+test_that("the stem inventory of a cloud labels the points of the combined stems", {
+  las <- stem_plot()
+  d <- las@data
+  thin <- tls_point_metrics(tls_voxel_sample(las, 0.02), 25, c(16, 11))
+  map <- tls_tree_map(lidR::filter_poi(thin, Verticality > 80, Verticality < 95), min_h = 2, max_h = 4, min_votes = 1)
+  tp <- tls_stem_points(tls_tree_points(las, map), h_step = 0.2, h_base = c(0.05, 2.05), min_votes = 1)
+  set.seed(1)
+  inv <- tls_inventory(tp, span_rule = TRUE, min_points = 10L, merged_stems = TRUE)
+  # arbor sees both stems (points 1:6000 and 6001:12000) and a small tree no point of the cloud belongs to
+  tp@data$PointSourceID <- c(rep(1L, 6000), rep(2L, 6000), rep(0L, nrow(d) - 12000))
+  tp@data$UserData <- as.integer(tp@data$PointSourceID > 0L)
+  trees <- rbind(arbor_tree(1L, 30, -2, 1), arbor_tree(2L, 20, 2.5, -1.5), arbor_tree(3L, 5, 4, 4, 3))
+  set.seed(99)
+  state <- get(".Random.seed", envir = globalenv())
+  res <- tls_stem_inventory(tp, inv, trees)
+  expect_equal(nrow(res$stems), 3L)
+  expect_equal(sort(res$stems$Mature), c("N", "Y", "Y"))
+  expect_equal(res$stems$Source[3], "arbor")
+  p <- res$points
+  expect_true(all(lengths(p) == nrow(d)))
+  expect_true(all(p$stem_id[p$treels_id > 0] == p$treels_id[p$treels_id > 0]))
+  expect_true(all(p$stem_mature[p$stem_id > 0] == 1L))
+  expect_true(all(p$arbor_id[1:6000] %in% c(0L, 1L)))
+  # the random number generator is where the call found it
+  expect_identical(get(".Random.seed", envir = globalenv()), state)
+})

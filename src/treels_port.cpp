@@ -4,7 +4,7 @@
 // (a fork of https://github.com/tiagodc/TreeLS). Copyright Tiago de Conto, 2020, under the GNU General Public License >= 3.
 // The function bodies below are copied unchanged from TreeLS src/classes.hpp, utils.cpp, methods.cpp, algorithms.cpp and
 // r_interface.cpp; only the functions production calls are kept, inside namespace treels, with the Rcpp exports renamed.
-// This file is therefore GPL >= 3, and so is any IntELiMon build that includes it.
+// This file is therefore GPL >= 3. IntELiMon is licensed under GPL-3 (DESCRIPTION, COPYING), which satisfies that.
 
 // [[Rcpp::depends(RcppArmadillo, RcppEigen, BH)]]
 #include <RcppArmadillo.h>
@@ -1378,10 +1378,10 @@ static double hull_span(vector<array<double, 2> > p){
 }
 
 // Widest distance across the largest group of points connected through cells of the given size (8-neighbour)
-// [[Rcpp::export(.tls_cluster_span)]]
-double tls_cluster_span(NumericVector x, NumericVector y, double cell = 0.02){
+// Connected groups of points: points in the same or neighbouring cells of a grid with the given cell size share a group.
+// group holds a root cell per point, and count the points per root, as indexed by root.
+static void cluster_roots(NumericVector x, NumericVector y, double cell, vector<int>& group, vector<int>& count){
   int n = x.size();
-  if(n < 2) return 0;
   double x0 = *min_element(x.begin(), x.end()), y0 = *min_element(y.begin(), y.end());
   unordered_map<long long, int> cells;
   vector<long long> key(n);
@@ -1400,13 +1400,38 @@ double tls_cluster_span(NumericVector x, NumericVector y, double cell = 0.02){
       if(f != cells.end()){ int a = root(c.second), b = root(f->second); if(a != b) parent[a] = b; }
     }
   }
-  vector<int> count(cells.size(), 0);
-  vector<int> group(n);
+  count.assign(cells.size(), 0);
+  group.assign(n, 0);
   for(int i = 0; i < n; ++i){ group[i] = root(cells[key[i]]); count[group[i]]++; }
+}
+
+// [[Rcpp::export(.tls_cluster_span)]]
+double tls_cluster_span(NumericVector x, NumericVector y, double cell = 0.02){
+  int n = x.size();
+  if(n < 2) return 0;
+  vector<int> group, count;
+  cluster_roots(x, y, cell, group, count);
   int big = max_element(count.begin(), count.end()) - count.begin();
   vector<array<double, 2> > p;
   for(int i = 0; i < n; ++i) if(group[i] == big) p.push_back({x[i], y[i]});
   return hull_span(p);
+}
+
+// Group number per point, 1 for the largest group of connected points, 2 for the next largest, and so on
+// [[Rcpp::export(.tls_cluster_groups)]]
+IntegerVector tls_cluster_groups(NumericVector x, NumericVector y, double cell = 0.02){
+  int n = x.size();
+  IntegerVector out(n, 1);
+  if(n < 2) return out;
+  vector<int> group, count;
+  cluster_roots(x, y, cell, group, count);
+  vector<int> roots;
+  for(int r = 0; r < (int)count.size(); ++r) if(count[r] > 0) roots.push_back(r);
+  stable_sort(roots.begin(), roots.end(), [&](int a, int b){ return count[a] > count[b]; });
+  vector<int> rank(count.size(), 0);
+  for(int k = 0; k < (int)roots.size(); ++k) rank[roots[k]] = k + 1;
+  for(int i = 0; i < n; ++i) out[i] = rank[group[i]];
+  return out;
 }
 
 // Point metrics as TreeLS pointMetrics/nnMetrics, giving the same numbers, but computing only the requested metrics, in parallel,

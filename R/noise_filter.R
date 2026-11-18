@@ -53,3 +53,25 @@ range_noise_filter <- function(las, ...) {
   keep <- noise_filter_keep(as.matrix(las@data[, c("X", "Y", "Z")]), ...)
   lidR::filter_poi(las, keep)
 }
+
+#' Nearest-neighbour noise filter, as production 1.2.1 `nnFilter2` and `nnFilter3`
+#'
+#' Keeps a point when its `n` nearest other points are all closer than `d`. The defaults are `nnFilter2`; `n = 15` is
+#' `nnFilter3`, which cleans the coarse woody debris layer. With `adaptive = TRUE` the distance grows with range from
+#' the scanner as in [noise_threshold()], equal to `d` at 5 m. The search runs in parallel and gives the same points as
+#' `nabor::knn()` followed by the same comparison.
+#'
+#' @param las A `LAS` object with the scanner at the origin, before normalizing height.
+#' @param d Distance in metres (at 5 m when `adaptive`).
+#' @param n Neighbours that must be within the distance.
+#' @param adaptive Use the range-adaptive threshold.
+#' @param threads Threads for the search.
+#' @return The filtered `LAS` object.
+#' @export
+nn_filter <- function(las, d = 0.05, n = 2L, adaptive = FALSE, threads = lidR::get_lidr_threads()) {
+  x <- las@data$X
+  y <- las@data$Y
+  z <- las@data$Z
+  limit <- if (adaptive) noise_threshold(sqrt(x^2 + y^2 + z^2), d_ref = d) else d
+  lidR::filter_poi(las, nn_keep(x, y, z, as.integer(n), limit, threads))
+}

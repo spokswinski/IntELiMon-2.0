@@ -144,6 +144,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// tls_cluster_groups
+IntegerVector tls_cluster_groups(NumericVector x, NumericVector y, double cell);
+RcppExport SEXP _IntELiMon_tls_cluster_groups(SEXP xSEXP, SEXP ySEXP, SEXP cellSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type cell(cellSEXP);
+    rcpp_result_gen = Rcpp::wrap(tls_cluster_groups(x, y, cell));
+    return rcpp_result_gen;
+END_RCPP
+}
 // tls_point_metrics_fill
 void tls_point_metrics_fill(NumericVector X, NumericVector Y, NumericVector Z, IntegerMatrix idx, int offset, LogicalVector which, List out, int threads);
 RcppExport SEXP _IntELiMon_tls_point_metrics_fill(SEXP XSEXP, SEXP YSEXP, SEXP ZSEXP, SEXP idxSEXP, SEXP offsetSEXP, SEXP whichSEXP, SEXP outSEXP, SEXP threadsSEXP) {
@@ -219,6 +232,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_IntELiMon_tls_hough_stem_xyz", (DL_FUNC) &_IntELiMon_tls_hough_stem_xyz, 12},
     {"_IntELiMon_tls_circle_fit", (DL_FUNC) &_IntELiMon_tls_circle_fit, 6},
     {"_IntELiMon_tls_cluster_span", (DL_FUNC) &_IntELiMon_tls_cluster_span, 3},
+    {"_IntELiMon_tls_cluster_groups", (DL_FUNC) &_IntELiMon_tls_cluster_groups, 3},
     {"_IntELiMon_tls_point_metrics_fill", (DL_FUNC) &_IntELiMon_tls_point_metrics_fill, 8},
     {"_IntELiMon_tls_point_metrics_knn", (DL_FUNC) &_IntELiMon_tls_point_metrics_knn, 8},
     {"_IntELiMon_tls_thin_xyz", (DL_FUNC) &_IntELiMon_tls_thin_xyz, 4},

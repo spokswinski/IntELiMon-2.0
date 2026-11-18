@@ -5,3 +5,6 @@
 ^README\.md$
 \.zip$
 ^\.lintr$
+^COPYING$
+^scripts$
+^\.github$

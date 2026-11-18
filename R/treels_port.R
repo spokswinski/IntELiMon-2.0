@@ -14,7 +14,10 @@
 #   tlsInventory(las, d_method = shapeFit(shape = "circle", algorithm = "ransac"))    tls_inventory(las)
 #   tlsNormalize2(las, dtm, ...)                        lidR::normalize_height(las, dtm, na.rm = TRUE, Wdegenerated = FALSE)
 
-# TreeLS's point metric names, in the order its C++ returns them
+#' TreeLS point metric names, in the order its C++ returns them
+#'
+#' Positions in this vector are the numbers TreeLS's `fastPointMetrics.available()` uses.
+#' @export
 TLS_POINT_METRICS <- c(
   "N", "MinDist", "MaxDist", "MeanDist", "SdDist", "Linearity", "Planarity", "Scattering", "Omnivariance", "Anisotropy",
   "Eigentropy", "EigenSum", "Curvature", "KnnRadius", "KnnDensity", "Verticality", "ZRange", "ZSd", "KnnRadius2d", "KnnDensity2d",
@@ -215,13 +218,23 @@ tls_circle_fit <- function(xyz, method = "ransac", n = 10, inliers = 0.9, conf =
 #'   so the reported fits do not change.
 #' @param span_factor,span_cell The visible width is the widest distance across the largest group of slice points connected
 #'   through `span_cell` cells, times `span_factor`.
+#' @param min_points Report only trees with at least this many slice points. A circle through fewer points is not a measurement:
+#'   three nearly collinear points give a radius of metres. The default `0` keeps every tree, as TreeLS does. The result gains
+#'   `NSlice` when this or `merged_stems` is used.
+#' @param merged_stems Check each tree for stems merged by the tree map. A tree whose slice points form a second connected group
+#'   (cells of `merge_cell` metres) with at least `max(n, merge_share * points)` points, and whose fit is at least `merge_ratio`
+#'   times the fit of its largest group, is refitted to the largest group only. The result gains `Merged`, `TRUE` where that
+#'   happened. The refits are drawn after all the reported fits, and the random number state is restored afterwards, so trees that
+#'   are not refitted keep exactly their unguarded fit, and so do the spread fits of the span rule.
+#' @param merge_share,merge_ratio,merge_cell See `merged_stems`.
 #' @details With the rule on, the result gains `Arc` (degrees), `Spread` (cm, `NA` without a spread test), `Span` (m) and
 #'   `SpanRule`, which is `TRUE` where the radius was replaced by `span_factor * Span / 2`. On the 18 field-matched plots the rule
 #'   cut the mean basal area error from 5.7 to 2.5 m2/ha (docs/treels_port.md).
 #' @return A data.table of TreeID, X, Y, Radius, Error, H and h_radius.
 #' @export
 tls_inventory <- function(las, dh = 1.3, dw = 0.5, hp = 1, n = 10, conf = 0.95, inliers = 0.9, n_best = 10, span_rule = FALSE,
-                          max_arc = 120, min_spread = 10, spread_fits = 5, span_factor = 1.2, span_cell = 0.02) {
+                          max_arc = 120, min_spread = 10, spread_fits = 5, span_factor = 1.2, span_cell = 0.02, min_points = 0L,
+                          merged_stems = FALSE, merge_share = 0.1, merge_ratio = 1.5, merge_cell = 0.02) {
   if (!("Stem" %in% names(las@data))) stop("las needs a Stem column: run tls_stem_points() first")
   fit <- function(X, Y, Z) {
     if (length(X) < 3) return(NULL)
@@ -238,8 +251,49 @@ tls_inventory <- function(las, dh = 1.3, dw = 0.5, hp = 1, n = 10, conf = 0.95, 
   }
   out <- merge(fits, h, by = "TreeID")[order(TreeID)]
   out$h_radius <- rep(dh, nrow(out))
+  if (min_points > 0 || merged_stems) {
+    counts <- slice[, list(NSlice = .N), by = "TreeID"]
+    out$NSlice <- counts$NSlice[match(out$TreeID, counts$TreeID)]
+  }
+  if (min_points > 0) {
+    out <- out[out$NSlice >= min_points]
+    slice <- slice[slice$TreeID %in% out$TreeID]
+  }
+  if (merged_stems) {
+    merged <- tls_merged_stems(out, slice, fit, n, merge_share, merge_ratio, merge_cell)
+    out <- merged$out
+    slice <- merged$slice
+  }
   if (span_rule) out <- tls_span_rule(out, slice, fit, max_arc, min_spread, spread_fits, span_factor, span_cell)
   out
+}
+
+# Refits trees whose slice points hold a second stem. A second connected group of points that is large enough, together with a
+# fit much wider than the fit of the largest group, marks a merge: the tree keeps the fit of its largest group and only its points
+tls_merged_stems <- function(out, slice, fit, n, merge_share, merge_ratio, merge_cell) {
+  out$Merged <- FALSE
+  rows <- split(seq_len(nrow(slice)), slice$TreeID)
+  drop <- integer(0)
+  rng <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) get(".Random.seed", envir = globalenv()) else NULL
+  for (i in seq_len(nrow(out))) {
+    idx <- rows[[as.character(out$TreeID[i])]]
+    if (length(idx) < 2 * n) next
+    p <- slice[idx]
+    g <- .tls_cluster_groups(p$X, p$Y, merge_cell)
+    if (sum(g == 2L) < max(n, merge_share * length(g))) next
+    f <- fit(p$X[g == 1L], p$Y[g == 1L], p$Z[g == 1L])
+    if (is.null(f) || out$Radius[i] < merge_ratio * f$Radius) next
+    out$X[i] <- f$X
+    out$Y[i] <- f$Y
+    out$Radius[i] <- f$Radius
+    out$Error[i] <- f$Error
+    out$NSlice[i] <- sum(g == 1L)
+    out$Merged[i] <- TRUE
+    drop <- c(drop, idx[g != 1L])
+  }
+  if (!is.null(rng)) assign(".Random.seed", rng, envir = globalenv()) # nolint: object_name_linter.
+  if (length(drop)) slice <- slice[-drop]
+  list(out = out, slice = slice)
 }
 
 # Angle around a fitted circle covered by points within tol of it, in degrees
@@ -275,4 +329,19 @@ tls_span_rule <- function(out, slice, fit, max_arc, min_spread, spread_fits, spa
   out$SpanRule <- out$Arc < max_arc & spread_ok & out$Span > 0
   out$Radius[out$SpanRule] <- span_factor * out$Span[out$SpanRule] / 2
   out
+}
+
+#' Occupied voxels at several voxel sizes
+#'
+#' The number of points [tls_voxel_sample()] keeps at each size, counted without building the thinned clouds and with
+#' the sizes run in parallel. Production 1.2.1 uses it for the fractal dimension.
+#'
+#' @param las A lidR LAS object.
+#' @param sizes Voxel sizes in metres.
+#' @param threads Threads used.
+#' @return An integer vector, one count per size.
+#' @export
+tls_voxel_counts <- function(las, sizes, threads = lidR::get_lidr_threads()) {
+  d <- las@data
+  .tls_voxel_counts(d$X, d$Y, d$Z, as.double(sizes), threads)
 }
