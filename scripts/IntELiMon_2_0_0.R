@@ -803,6 +803,8 @@ for (file in files)
       if
       (shrubmetrics$shrubs_l1_cnt > 100L) {
         shrublist <- crown_metrics(shrubs, func = .stdtreemetrics, geom = "convex")
+        # each row is one shrub and its attributes describe that whole shrub, so they are constant over its geometry
+        sf::st_agr(shrublist) <- "constant"
         stlocdf <- st_centroid(shrublist)
         STLOC <- data.frame(st_coordinates(stlocdf[, 1]))
         shrubim <- st_drop_geometry(stlocdf)
