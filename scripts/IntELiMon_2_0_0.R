@@ -133,6 +133,8 @@
   library(lidR) # required
   library(e1071) # required
   library(sf) # required
+  # stars is attached by some of the packages above; loading it quietly hides the harmless "S3 method overwritten" notice
+  if (requireNamespace("stars", quietly = TRUE)) suppressMessages(library(stars))
   library(IntELiMon) # required
 
   # Create output folders
