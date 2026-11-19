@@ -86,7 +86,7 @@ The files use rule `r1`. Two other rules were scored on the same 18 plots (`benc
 
 ## In the pipeline
 
-`scripts/IntELiMon_2_0_0.R` runs the combined inventory when `stemInventory <- TRUE` (the default; it needs the arbor package, and stops at the start if it is missing, so `FALSE` runs without it). The package functions are in `R/stem_inventory.R`: `tls_arbor_trees`, `tls_arbor_labels`, `tls_arbor_stem_points`, `tls_combine_stems` and `tls_stem_inventory`. Only rule `r1` is in the package.
+`scripts/IntELiMon_2_0_0.R` runs the combined inventory when `stemInventory <- TRUE` (the default; `FALSE` skips it). arbor's steps, QSM included, are part of the package. The package functions are in `R/stem_inventory.R`: `tls_arbor_trees`, `tls_arbor_qsm` (in `R/arbor_stages.R`), `tls_arbor_labels`, `tls_arbor_stem_points`, `tls_combine_stems` and `tls_stem_inventory`. Only rule `r1` is in the package.
 
 - **Order:** arbor runs on the scan's LAS first, while little else is held, and only its points and trees are kept. Its labels go on the cloud after the noise filter (tree id in `PointSourceID`, wood flag in `UserData`, which nothing else in the pipeline reads), and the combine runs after the TreeLS inventory.
 - **Unchanged:** the 1.2.1 columns, the span rule columns and `Inventory/<scan>_inv.csv` are produced as before. The random generator is put back after the fits of arbor's trees.

@@ -44,6 +44,16 @@ Rcpp::LogicalVector C_homogeneization(Rcpp::DataFrame df, double res, bool hybri
 //[[Rcpp::export(rng = false)]]
 Rcpp::List C_scoped_partition(Rcpp::DataFrame df, double cut, bool fail);
 
+// =======================
+// QSM (batch, and diameter at a height)
+// =======================
+
+//[[Rcpp::export(rng = false)]]
+Rcpp::List qsf_cpp(Rcpp::DataFrame scene, double min_height, Rcpp::List params);
+
+//[[Rcpp::export(rng = false)]]
+Rcpp::DataFrame qsm_dbh_cpp(Rcpp::DataFrame df, double d = 1.3);
+
 // ========================
 // SEGMENTATION
 // ========================

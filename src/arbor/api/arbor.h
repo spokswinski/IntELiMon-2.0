@@ -22,6 +22,8 @@
 #define API_H
 
 #include "PointCloud.h"
+#include "QSM.h"
+#include "QSF.h"
 #include "services.h"
 
 #include <vector>
@@ -211,6 +213,12 @@ namespace arbor
   namespace seeds
   {
     PointCloud find_seeds(const PointCloud&,  const settings::ArborParameters& params);
+  }
+
+  namespace qsm
+  {
+    QSM qsm(const PointCloud&,  const settings::ArborParameters& params);
+    QSF qsf(const PointCloud&, double min_height, const settings::ArborParameters& params);
   }
 
   namespace dtm

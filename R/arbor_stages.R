@@ -1,6 +1,6 @@
 # The wood and instance steps of arbor 1.1.5 (https://github.com/r-lidar/arbor, Jean-Romain Roussel, GPL >= 3). The C++ is in
 # src/arbor (see src/arbor/NOTICE). These wrappers are arbor's R functions for the same steps, kept to the part that does not
-# read QSM objects. Results follow arbor's own, except that its hybrid thinning (see tls_arbor_segment) was not bit-identical
+# read QSM files. Results follow arbor's own, except that its hybrid thinning (see tls_arbor_segment) was not bit-identical
 # to the installed arbor 1.1.5 binary in the check of docs/arbor_port.md.
 
 # Adds or replaces columns of a LAS without copying the point cloud. Each value is recycled to a new full-length vector, so the
@@ -51,4 +51,30 @@ tls_arbor_segment <- function(las, params = tls_arbor_params(), res = 0.02) {
   las <- arbor_set_columns(las, treeID = 0L)
   segment_instance_cpp(las@data, seeds@data, params)
   lidR::add_lasattribute_manual(las, name = "treeID", desc = "Unique ID per tree", type = "int")
+}
+
+#' Diameter, position and height of each tree, from arbor's QSM
+#'
+#' Builds arbor 1.1.5's quantitative structure model (QSM) of every tree of `min_height` metres or more and reads its diameter
+#' at breast height and its height, as `arbor::qsf()`, `arbor::qsm_dbh()` and `arbor::qsm_stats()` do. The model code is
+#' arbor's (src/arbor); the meshes, the model files and the plots are not included.
+#'
+#' @param las The LAS of [tls_arbor_segment()], restricted to the points of trees (`treeID > 0`).
+#' @param params Parameters from [tls_arbor_params()].
+#' @param min_height Smallest tree height that gets a model, in metres (2 or more).
+#' @param bh Breast height, in metres.
+#' @return A data.table of `treeID`, `dbh_cm`, `x` and `y` (the centre of the diameter circle) and `H` (the height of the
+#'   model above the base of its main axis), one row per modelled tree.
+#' @export
+tls_arbor_qsm <- function(las, params = tls_arbor_params(), min_height = 2, bh = 1.3) {
+  models <- qsf_cpp(las@data, min_height, params)
+  models <- models[order(as.numeric(names(models)))]
+  rows <- lapply(models, function(m) {
+    dbh <- qsm_dbh_cpp(m, bh)
+    root <- m[m$axis_ID == 1L, ][1L, ]
+    data.table::data.table(dbh_cm = dbh$dbh * 100, x = dbh$x, y = dbh$y, H = round(max(m$endZ) - root$startZ, 3))
+  })
+  trees <- data.table::rbindlist(rows, idcol = "treeID")
+  trees$treeID <- as.integer(trees$treeID)
+  trees[, c("treeID", "dbh_cm", "x", "y", "H")]
 }

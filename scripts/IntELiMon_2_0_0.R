@@ -36,8 +36,8 @@
 #                  position, DBH in cm, height and a Mature column (Y at a DBH of 10 cm or more). Only the Y stems count towards
 #                  the basal area. Written to Inventory/<scan>_stem_map.csv, next to the 1.2.1 style _inv.csv, which is unchanged.
 #                  Metrics columns stems_n, stems_mature, stems_sapling, TBA_stems, Basalarea_stems and MDBH_stems summarise it.
-#                  arbor's wood and instance steps are part of the IntELiMon package. The arbor package (1.1.5 or later) is only
-#                  used for the QSM diameters of arbor's trees; set stemInventory to FALSE to skip the whole inventory.
+#                  arbor's wood, instance and QSM steps are part of the IntELiMon package (the arbor package is not needed). Set
+#                  stemInventory to FALSE to skip the whole inventory.
 # Stem LAS (optional) - las/<scan>_stems.las: the normalized cloud with the stems of each finder and of the combined map, and
 #                  Classification 20 for mature stem points and 21 for sapling stem points.
 #
@@ -125,10 +125,6 @@
   missingPackages <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
   if (length(missingPackages) > 0) stop("required packages are not installed: ", paste(missingPackages, collapse = ", "))
   stopifnot(noiseFilter %in% c("fixed", "adaptive"))
-  if (stemInventory && !requireNamespace("arbor", quietly = TRUE)) {
-    message("The arbor package is not installed: its QSM diameters are not used, and the diameters of the trees only arbor found ",
-      "come from the circle fit (more mature stems with no field tree; docs/stem_inventory.md)")
-  }
 
   library(dplyr) # required
   library(data.table) # required

@@ -17,6 +17,14 @@ C_scoped_partition <- function(df, cut, fail) {
     .Call(`_IntELiMon_C_scoped_partition`, df, cut, fail)
 }
 
+qsf_cpp <- function(scene, min_height, params) {
+    .Call(`_IntELiMon_qsf_cpp`, scene, min_height, params)
+}
+
+qsm_dbh_cpp <- function(df, d = 1.3) {
+    .Call(`_IntELiMon_qsm_dbh_cpp`, df, d)
+}
+
 segment_ground_cpp <- function(core, params) {
     invisible(.Call(`_IntELiMon_segment_ground_cpp`, core, params))
 }

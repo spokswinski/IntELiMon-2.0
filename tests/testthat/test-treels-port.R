@@ -273,4 +273,11 @@ test_that("the ported arbor steps find trees in a synthetic scan", {
   axis <- pmin(sqrt((pts$X + 2)^2 + (pts$Y - 3)^2), sqrt((pts$X - 3)^2 + (pts$Y + 2)^2))
   expect_gt(mean(pts$treeID[axis < 0.3 & pts$Z > 1] > 0), 0.9)
   expect_gt(mean(pts$treeID[axis > 0.5] == 0), 0.99)
+  # arbor's QSM of the same trees gives their diameters (30 and 24 cm) and the same positions and heights
+  q <- suppressMessages(tls_arbor_trees(file))$trees
+  q <- q[order(q$x)]
+  expect_equal(nrow(q), 2L)
+  expect_equal(q$dbh_cm, c(30, 24), tolerance = 0.1)
+  expect_equal(q$x, c(-2, 3), tolerance = 0.02)
+  expect_true(all(q$H > 7 & q$H < 8.05)) # the model stops a little below the top of the stem
 })

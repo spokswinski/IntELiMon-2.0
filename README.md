@@ -19,7 +19,7 @@ Rscript scripts/IntELiMon_2_0_0.R <input_file or input_dir> <output_dir>
 ```
 
 The combined stem inventory (TreeLS stems plus arbor's trees, with a mature flag; [docs/stem_inventory.md](docs/stem_inventory.md)) needs
-the `arbor` package (1.1.5 or later, with lidR 4.3.3). Install it too, or set `stemInventory <- FALSE` in the script.
+lidR 4.3.3 or later. arbor's steps are part of the package (`src/arbor`), so the `arbor` package is not needed. Set `stemInventory <- FALSE` in the script to skip it.
 
 The script is laid out like the 1.x scripts: user inputs, preliminary steps, functions, and the loop over scans. It writes the
 same products as 1.2.1 (`metrics`, `Inventory`, `Shrubs`, `Fuels`, `dtm`, `chm`, `las`) and keeps every 1.2.1 metric,

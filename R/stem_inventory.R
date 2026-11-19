@@ -1,31 +1,27 @@
 # One stem inventory from the TreeLS stem steps and arbor's tree instances, with a mature flag. Method, rules and field scores:
-# docs/stem_inventory.md. arbor is a suggested package: only the QSM diameters in tls_arbor_trees() need it.
+# docs/stem_inventory.md. arbor's steps, QSM included, are carried in src/arbor (see src/arbor/NOTICE).
 
 #' Trees found by arbor's steps in one scan
 #'
 #' Runs [tls_arbor_segment()] (arbor's wood and instance steps, carried in this package) on the scan. The diameter at breast
-#' height of each tree comes from arbor's QSM when the arbor package is installed (and `qsm` is `TRUE`). Without it the trees
-#' have no arbor diameter, and [tls_combine_stems()] uses the circle fit of their points.
+#' height and the height of each tree come from arbor's QSM ([tls_arbor_qsm()]) when `qsm` is `TRUE`. Without it the trees have
+#' no arbor diameter, and [tls_combine_stems()] uses the circle fit of their points.
 #'
 #' @param file A LAS file of the scan.
 #' @param params Parameters from [tls_arbor_params()].
-#' @param qsm Use the arbor package for the diameters, `TRUE` when it is installed.
-#' @return A list. `trees` is a data.table of `treeID`, `dbh_cm` (arbor's own diameter, `NA` without arbor), `x`, `y` and `H`
+#' @param qsm Build arbor's QSM for the diameters and heights (slower), `TRUE` by default.
+#' @return A list. `trees` is a data.table of `treeID`, `dbh_cm` (arbor's own diameter, `NA` with `qsm = FALSE`), `x`, `y` and `H`
 #'   for the trees of 2 m or more. `points` is a data.table of the scan's `X`, `Y`, `Z`, the `treeID` of each point (0 for none)
 #'   and `foliage` (0 for wood).
 #' @export
-tls_arbor_trees <- function(file, params = tls_arbor_params(), qsm = requireNamespace("arbor", quietly = TRUE)) {
+tls_arbor_trees <- function(file, params = tls_arbor_params(), qsm = TRUE) {
   las <- lidR::readTLSLAS(file, select = "xyz")
   las <- tls_arbor_segment(las, params)
   d <- las@data
   tree <- data.table::fifelse(is.na(d$treeID), 0L, as.integer(d$treeID))
   points <- data.table::data.table(X = d$X, Y = d$Y, Z = d$Z, treeID = tree, foliage = as.integer(d$foliage))
   if (qsm) {
-    q <- arbor::qsf(lidR::filter_poi(las, treeID > 0), min_height = 2)
-    dbh <- data.table::as.data.table(arbor::qsm_dbh(q))
-    stats <- data.table::as.data.table(arbor::qsm_stats(q))
-    m <- match(dbh$treeID, stats$treeID)
-    trees <- data.table::data.table(treeID = as.integer(dbh$treeID), dbh_cm = dbh$dbh * 100, x = dbh$x, y = dbh$y, H = stats$H[m])
+    trees <- tls_arbor_qsm(las[which(las@data$treeID > 0L)], params, min_height = 2)
   } else {
     t <- data.table::data.table(treeID = tree, X = d$X, Y = d$Y, hag = d$hag, wood = d$foliage == 0L)[tree > 0]
     heights <- t[, list(H = max(hag)), by = "treeID"]

@@ -1,8 +1,11 @@
-The sources in this folder are the part of arbor 1.1.5 (https://github.com/r-lidar/arbor, commit a2b487f) that the wood and
-instance steps need: point cloud homogenisation, ground, wood likelihood, wood and foliage classes, seeds and tree instances.
-The QSM, QSF, inventory merging and experimental code is left out, and the R and Rcpp wrappers that read QSM objects are cut.
+The sources in this folder are the part of arbor 1.1.5 (https://github.com/r-lidar/arbor, commit a2b487f) that the stem
+inventory needs: point cloud homogenisation, ground, wood likelihood, wood and foliage classes, seeds, tree instances, and the
+QSM of each tree (for its diameter and height). The model file readers and writers (QSM and QSF files, OBJ, PLY and STL),
+the meshes, libqsf, the implementation of libqsm, the inventory merging and the experimental code are left out, and so are the
+R and Rcpp wrappers that use them.
 The console progress bars are switched off (src/arbor/R/RcppApi_params.cpp); nothing else in the kept code was changed.
 
 arbor is Copyright (C) 2026 Jean-Romain Roussel (r-lidar) and is licensed GPL (>= 3), as is IntELiMon. The files keep their headers.
-Bundled third-party code keeps its own licence file next to it: nanoflann (BSD), vendor/hporro (MIT), vendor/ptd, vendor/dbscan,
+Bundled third-party code keeps its own licence file next to it: nanoflann (BSD), vendor/hporro (MIT), vendor/libqsm (MIT,
+only its header), vendor/ptd, vendor/dbscan,
 and the Shewchuk geometric predicates in vendor/hporro/pred3d.cpp (public domain).

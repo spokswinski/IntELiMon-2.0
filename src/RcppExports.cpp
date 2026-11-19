@@ -54,6 +54,29 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// qsf_cpp
+Rcpp::List qsf_cpp(Rcpp::DataFrame scene, double min_height, Rcpp::List params);
+RcppExport SEXP _IntELiMon_qsf_cpp(SEXP sceneSEXP, SEXP min_heightSEXP, SEXP paramsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type scene(sceneSEXP);
+    Rcpp::traits::input_parameter< double >::type min_height(min_heightSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type params(paramsSEXP);
+    rcpp_result_gen = Rcpp::wrap(qsf_cpp(scene, min_height, params));
+    return rcpp_result_gen;
+END_RCPP
+}
+// qsm_dbh_cpp
+Rcpp::DataFrame qsm_dbh_cpp(Rcpp::DataFrame df, double d);
+RcppExport SEXP _IntELiMon_qsm_dbh_cpp(SEXP dfSEXP, SEXP dSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type df(dfSEXP);
+    Rcpp::traits::input_parameter< double >::type d(dSEXP);
+    rcpp_result_gen = Rcpp::wrap(qsm_dbh_cpp(df, d));
+    return rcpp_result_gen;
+END_RCPP
+}
 // segment_ground_cpp
 void segment_ground_cpp(Rcpp::DataFrame core, Rcpp::List params);
 RcppExport SEXP _IntELiMon_segment_ground_cpp(SEXP coreSEXP, SEXP paramsSEXP) {
@@ -385,6 +408,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_IntELiMon_default_arbor_params_cpp", (DL_FUNC) &_IntELiMon_default_arbor_params_cpp, 0},
     {"_IntELiMon_C_homogeneization", (DL_FUNC) &_IntELiMon_C_homogeneization, 3},
     {"_IntELiMon_C_scoped_partition", (DL_FUNC) &_IntELiMon_C_scoped_partition, 3},
+    {"_IntELiMon_qsf_cpp", (DL_FUNC) &_IntELiMon_qsf_cpp, 3},
+    {"_IntELiMon_qsm_dbh_cpp", (DL_FUNC) &_IntELiMon_qsm_dbh_cpp, 2},
     {"_IntELiMon_segment_ground_cpp", (DL_FUNC) &_IntELiMon_segment_ground_cpp, 2},
     {"_IntELiMon_wood_likelihood_cpp", (DL_FUNC) &_IntELiMon_wood_likelihood_cpp, 2},
     {"_IntELiMon_segment_semantic_cpp", (DL_FUNC) &_IntELiMon_segment_semantic_cpp, 2},
