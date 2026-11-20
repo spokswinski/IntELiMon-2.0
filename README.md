@@ -43,4 +43,9 @@ Scan data (`.ptx`, `.las`, `.tif`) is not stored in this repository.
 ## License
 
 IntELiMon is licensed under the GNU General Public License, version 3 (`COPYING`). It contains code ported from
-[TreeLS](https://github.com/tiagodc/TreeLS) (Tiago de Conto, GPL >= 3) and bundles libnabo (BSD 3-clause, `src/LIBNABO_LICENSE`).
+[TreeLS](https://github.com/tiagodc/TreeLS) (Tiago de Conto, GPL >= 3) and from [arbor](https://github.com/r-lidar/arbor)
+(Copyright (C) 2026 Jean-Romain Roussel, GPL >= 3; version 1.1.5, commit a2b487f), whose wood, instance and QSM steps are in
+`src/arbor` and `R/arbor_stages.R`. The arbor files keep their headers, and `src/arbor/NOTICE` lists what was kept, what was left
+out and the one change made (the console progress bars are switched off). IntELiMon also bundles libnabo (BSD 3-clause,
+`src/LIBNABO_LICENSE`) and the third-party code that arbor itself bundles (nanoflann, hporro, libqsm, ptd, dbscan and the
+Shewchuk predicates), each under its own licence file in `src/arbor`.
