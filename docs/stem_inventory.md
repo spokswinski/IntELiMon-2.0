@@ -4,7 +4,7 @@
 
 ## Environment
 
-The project now targets lidR 4.3.3 (`DESCRIPTION`: `lidR (>= 4.3.3)`), not the locked 4.1.1, and arbor 1.1.5 is a suggested package. The 2.0 pipeline script was run on SCSRF_2455 under both. The stem inventory is identical (13 trees, every diameter and position), and so are the stem metrics (`TBA`, `Basalarea`, `MDBH`, `TreesN`, `TBA_span` and the other span columns). 181 of the 367 numeric metric columns differ, by a median of 0.002% (largest 1.1%, a median height of 0.185 against 0.187 m). The count of ground points in the 0-0.25 m layer changes by about 0.03%, which points to lidR's ground and normalization steps.
+The project now targets lidR 4.3.3 (`DESCRIPTION`: `lidR (>= 4.3.3)`), not the locked 4.1.1. arbor's steps are now part of the package, so the `arbor` package is not a dependency. The comparison below is between the two lidR versions and was run before that change: the 2.0 pipeline script was run on SCSRF_2455 under both. The stem inventory is identical (13 trees, every diameter and position), and so are the stem metrics (`TBA`, `Basalarea`, `MDBH`, `TreesN`, `TBA_span` and the other span columns). 181 of the 367 numeric metric columns differ, by a median of 0.002% (largest 1.1%, a median height of 0.185 against 0.187 m). The count of ground points in the 0-0.25 m layer changes by about 0.03%, which points to lidR's ground and normalization steps.
 
 ## Steps
 
