@@ -32,10 +32,14 @@
 #                                   stem metrics with the span rule for stems seen from one side only
 #                       fbd_*       fuel bed depth measured from the point cloud
 #
-# Stem map (CSV) - Every stem of the combined stem inventory (TreeLS stems plus arbor trees the TreeLS steps missed), with its
-#                  position, DBH in cm, height and a Mature column (Y at a DBH of 10 cm or more). Only the Y stems count towards
-#                  the basal area. Written to Inventory/<scan>_stem_map.csv, next to the 1.2.1 style _inv.csv, which is unchanged.
+# Inventory (CSV) - Inventory/<scan>_inv.csv, one row per stem of the combined stem inventory (TreeLS stems plus arbor trees the
+#                  TreeLS steps missed). The 1.2.1 fields keep their names, order and units (TreeID, X, Y, Radius, Error, H,
+#                  h_radius, DBH in inches, BasalA in square feet); the DBH is the guarded one (span rule, merged stems). Class,
+#                  Source, Counts_in and Flag follow them. A stem of 10 cm or more is a tree (Class tree, Counts_in BA;TPA); any
+#                  other stem is a sapling (Class sapling, Counts_in density) with a position and a height only, and no Radius,
+#                  Error, DBH or BasalA. TBA, Basalarea, MeanTH, MDBH, TreesN, MaxTH, SDHT and StemsPacre are from the trees only.
 #                  Metrics columns stems_n, stems_mature, stems_sapling, TBA_stems, Basalarea_stems and MDBH_stems summarise it.
+#                  TreeID is the TreeLS id for TreeLS stems and 1000 plus the arbor id for the stems arbor added.
 #                  arbor's wood, instance and QSM steps are part of the IntELiMon package (the arbor package is not needed). Set
 #                  stemInventory to FALSE to skip the whole inventory.
 # Stem LAS (optional) - las/<scan>_stems.las: the normalized cloud with the stems of each finder and of the combined map, and
@@ -180,7 +184,7 @@
     "chm", "Stems", "tlsfilter", "map", "inv", "inv_span", "ladVox", "ladPro", "fbd", "ground", "dtmn", "dtm2",
     "unoccl", "justfuels", "mVolvox", "treefuels", "veght0to3m", "vegrast", "ttops", "veght2", "shrubs", "shrublist",
     "stlocdf", "shm", "fuelht", "lin2", "CWD", "metricsOut",
-    "arborScan", "arborLabels", "stemInv", "stemMap", "stemMetrics", "matureDbh", "classes0", "p", "has"
+    "arborScan", "arborLabels", "stemInv", "stemMap", "invOut", "treeRows", "stemMetrics", "matureDbh", "classes0", "p", "has"
   )
 }
 
@@ -684,24 +688,33 @@ for (file in files)
       NAs <- sum(unoccl == 0)
       nonocarea <- 900 - NAs
 
-      # fuel ecology tree metrics
-      TBA <- sum(inv$BasalA)
-      Basalarea <- TBA / (0.000247105 * nonocarea)
-      MeanTH <- mean(inv$H)
-      MDBH <- mean(inv$DBH)
-      TreesN <- length(inv$TreeID)
-      MaxTH <- max(inv$H)
-      SDHT <- sd(inv$H)
-      area_acres <- nonocarea / 4046.86
-      StemsPacre <- TreesN / area_acres
-
-      # The combined stem inventory: TreeLS stems, plus arbor's trees they missed, with a mature flag
+      # The combined stem inventory: TreeLS stems, plus arbor's trees they missed (none with stemInventory off), with the
+      # guarded diameter. A stem of 10 cm or more is a tree; every other stem is a sapling and has no diameter
       stemMetrics <- data.frame(stems_n = 0L, stems_mature = 0L, stems_sapling = 0L, TBA_stems = 0, Basalarea_stems = 0,
         MDBH_stems = 0)
       if (stemInventory) {
         stemInv <- tls_stem_inventory(las_norm, inv_span, arborScan$trees, seed = seed)
         stemMap <- stemInv$stems
-        write.csv(stemMap, file.path(outDir, "Inventory", paste0(filename, "_stem_map.csv")), row.names = FALSE)
+      } else {
+        stemMap <- tls_combine_stems(inv_span, NULL,
+          data.frame(treeID = integer(), x = numeric(), y = numeric(), H = numeric(), dbh_cm = numeric()))
+      }
+      # The inventory table: the 1.2.1 fields, then Class, Source, Counts_in and Flag
+      invOut <- tls_inventory_table(stemMap)
+
+      # fuel ecology tree metrics, from the trees only. Saplings are counted in stems_sapling and have no basal area
+      treeRows <- invOut[invOut$Class == "tree", ]
+      TBA <- sum(treeRows$BasalA)
+      Basalarea <- TBA / (0.000247105 * nonocarea)
+      MeanTH <- if (nrow(treeRows)) mean(treeRows$H) else 0
+      MDBH <- if (nrow(treeRows)) mean(treeRows$DBH) else 0
+      TreesN <- nrow(treeRows)
+      MaxTH <- if (nrow(treeRows)) max(treeRows$H) else 0
+      SDHT <- sd(treeRows$H)
+      area_acres <- nonocarea / 4046.86
+      StemsPacre <- TreesN / area_acres
+
+      if (stemInventory) {
         # Basal area from the mature stems only, in the units of TBA
         matureDbh <- stemMap$DBH_cm[stemMap$Mature == "Y"] / 2.54
         TBA_stems <- sum((matureDbh * matureDbh) * 0.005454)
@@ -724,7 +737,7 @@ for (file in files)
           for (f in names(descriptions)) las_norm <- remove_lasattribute(las_norm, f)
           rm(classes0, p, has, descriptions)
         }
-        rm(stemInv, stemMap)
+        rm(stemInv)
         arborScan <- NULL
         invisible(gc())
       }
@@ -774,7 +787,7 @@ for (file in files)
       metricsOut <- bind_cols(metricsOut, data.frame(TBA_span, Basalarea_span, MDBH_span, n_span_rule), fbd)
       if (stemInventory) metricsOut <- bind_cols(metricsOut, stemMetrics)
 
-      write.csv(inv, file.path(outDir, "Inventory", paste0(filename, "_inv.csv")))
+      write.csv(invOut, file.path(outDir, "Inventory", paste0(filename, "_inv.csv")))
 
       # Height Segmentation
       veght0to3m <- filter_poi(justfuels, Z > 0L, Z < 3L)

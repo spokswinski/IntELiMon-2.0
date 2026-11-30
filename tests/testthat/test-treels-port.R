@@ -190,10 +190,37 @@ test_that("the combined list keeps TreeLS stems, adds unmatched arbor trees and 
   s <- tls_combine_stems(inv_tls, NULL, trees)
   expect_equal(nrow(s), 3L)
   expect_equal(s$Source, c("treels", "treels", "arbor"))
-  expect_equal(s$StemID, c(1L, 2L, 100003L))
+  expect_equal(s$StemID, c(1L, 2L, 1003L))
   expect_equal(s$Arbor_ID[1:2], c(1L, 2L))
   expect_equal(s$DBH_cm, c(30, 20, 5))
   expect_equal(s$Mature, c("Y", "Y", "N"))
+})
+
+test_that("the inventory table keeps the 1.2.1 fields and gives saplings no diameter", {
+  inv_tls <- tls_fit(c(1, 2, 3), c(-2, 2.5, 6), c(1, -1.5, 0), c(0.15, 0.10, 0.03))
+  inv_tls$Error <- c(0.001, 0.002, 0.003)
+  trees <- rbind(arbor_tree(1L, 30, -2.1, 1.05), arbor_tree(2L, 20, 2.5, -1.5), arbor_tree(3L, 5, 6, 0),
+                 arbor_tree(4L, 5, 4, 4, 3))
+  tab <- tls_inventory_table(tls_combine_stems(inv_tls, NULL, trees))
+  expect_equal(names(tab)[1:9], c("TreeID", "X", "Y", "Radius", "Error", "H", "h_radius", "DBH", "BasalA"))
+  expect_equal(names(tab)[10:13], c("Class", "Source", "Counts_in", "Flag"))
+  expect_equal(tab$TreeID, c(1L, 2L, 3L, 1004L))
+  expect_equal(tab$Class, c("tree", "tree", "sapling", "sapling"))
+  expect_equal(tab$Counts_in, c("BA;TPA", "BA;TPA", "density", "density"))
+  expect_equal(tab$DBH[1:2], c(0.30, 0.20) * 39.37, tolerance = 1e-6)
+  expect_equal(tab$BasalA[1], tab$DBH[1]^2 * 0.005454)
+  expect_equal(tab$Error[1:2], c(0.001, 0.002))
+  expect_equal(tab$h_radius[1:2], c(1.3, 1.3))
+  # a sapling has a position and a height, and no diameter, error or basal area
+  expect_true(all(is.na(tab[3:4, c("Radius", "Error", "h_radius", "DBH", "BasalA")])))
+  expect_equal(tab$H[3:4], c(6, 3))
+  expect_equal(sum(tab$BasalA, na.rm = TRUE), sum(tab$BasalA[tab$Class == "tree"]))
+})
+
+test_that("an arbor id is offset by the next 1000 above the largest TreeLS id", {
+  inv_tls <- tls_fit(c(1, 1200), c(0, 5), c(0, 0), c(0.2, 0.2))
+  s <- tls_combine_stems(inv_tls, NULL, arbor_tree(7L, 20, 0, 9))
+  expect_equal(s$StemID, c(1L, 1200L, 2007L))
 })
 
 test_that("an arbor stem of 10 cm or more takes the circle fit, or no diameter without one", {

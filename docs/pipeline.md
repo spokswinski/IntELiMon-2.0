@@ -29,7 +29,7 @@ The command line is the same as 1.2.1's: one PTX file, or a folder of them. The 
 | `threads` | all cores | Threads for the IntELiMon steps. Use fewer on a shared computer |
 | `skipFinished` | `FALSE` | Skip scans whose metrics file exists, to resume an interrupted run |
 | `writeLasFiles` | `TRUE` | Write the classified point cloud of each scan (about 200 MB) |
-| `stemInventory` | `TRUE` | Run arbor and write the combined stem map (`Inventory/<scan>_stem_map.csv`), the stem metrics columns and, with `writeLasFiles`, `las/<scan>_stems.las`. Needs the `arbor` package; `FALSE` runs without it. See [stem_inventory.md](stem_inventory.md) |
+| `stemInventory` | `TRUE` | Run arbor and add its trees to the one inventory file (`Inventory/<scan>_inv.csv`, trees and saplings), the stem metrics columns and, with `writeLasFiles`, `las/<scan>_stems.las`. Needs the `arbor` package; `FALSE` runs without it. See [stem_inventory.md](stem_inventory.md) |
 | `writeVoxels` | `FALSE` | Write the spherical voxel grid of each scan (about 35 MB) |
 
 The 1.2.1 parameters (`clipRadius`, the height bins, `binMax`, `binRes`, `agg_factor`, `characters`) are unchanged. The legacy spherical strata stay fixed so the `s_*` metrics keep their 1.2.1 values.
