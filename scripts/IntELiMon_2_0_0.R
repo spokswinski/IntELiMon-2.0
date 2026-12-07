@@ -115,9 +115,10 @@
   threads <- parallel::detectCores()  # Threads for the IntELiMon steps. Use fewer on a shared computer
   stemInventory <- TRUE   # TRUE: also run arbor and write the combined stem map (about 20 s and 1.5 GB
   # more per scan, docs/stem_inventory.md). FALSE: only the 1.2.1 and span rule stem columns
-  backgroundArbor <- TRUE # TRUE: run arbor in a second R process while the first does the CSF ground, DTM and spherical voxel
-  # steps, which saves most of arbor's time (needs the callr package and about 1.5 GB more memory at the same time).
-  # FALSE: arbor runs on its own, after the DTM
+  backgroundArbor <- FALSE # TRUE: run arbor in a second R process while the first does the CSF ground, DTM and spherical voxel
+  # steps, which saves 16-21% of a scan's time when cores are free (needs the callr package and about 1.5 GB more memory at the
+  # same time). It gains nothing when several scans already run side by side on all the cores. FALSE: arbor runs on its own,
+  # after the DTM
   skipFinished <- FALSE   # TRUE: skip scans whose metrics file already exists in outDir, to resume an interrupted run
   writeLasFiles <- TRUE   # Write the point cloud of each scan (about 200 MB), and with stemInventory the stem LAS (about 250 MB)
   writeVoxels <- FALSE    # Write the spherical voxel grid of each scan (about 35 MB)
