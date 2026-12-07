@@ -42,7 +42,7 @@
 #                  TreeID is the TreeLS id for TreeLS stems and 1000 plus the arbor id for the stems arbor added.
 #                  arbor's wood, instance and QSM steps are part of the IntELiMon package (the arbor package is not needed). Set
 #                  stemInventory to FALSE to skip the whole inventory.
-# Stem LAS (optional) - las/<scan>_stems.las: the normalized cloud with the stems of each finder and of the combined map, and
+# Stem LAS (optional, writeClassifiedLas) - las/<scan>_stems.las: the normalized cloud with the stems of each finder and of the combined map, and
 #                  Classification 20 for mature stem points and 21 for sapling stem points.
 #
 # Voxel grid (CSV.GZ, optional) - The corrected spherical voxels, one row per voxel (writeVoxels below)
@@ -120,7 +120,8 @@
   # same time). It gains nothing when several scans already run side by side on all the cores. FALSE: arbor runs on its own,
   # after the DTM
   skipFinished <- FALSE   # TRUE: skip scans whose metrics file already exists in outDir, to resume an interrupted run
-  writeLasFiles <- TRUE   # Write the point cloud of each scan (about 200 MB), and with stemInventory the stem LAS (about 250 MB)
+  writeLasFiles <- TRUE   # Write the point cloud of each scan (about 200 MB)
+  writeClassifiedLas <- FALSE # TRUE: also write las/<scan>_stems.las, the cloud with stem classes (about 250 MB; needs writeLasFiles and stemInventory)
   writeVoxels <- FALSE    # Write the spherical voxel grid of each scan (about 35 MB)
 
   ####################################################################################################################
@@ -735,7 +736,7 @@ for (file in files)
           stems_sapling = sum(stemMap$Mature == "N"), TBA_stems = TBA_stems,
           Basalarea_stems = TBA_stems / (0.000247105 * nonocarea),
           MDBH_stems = if (length(matureDbh)) mean(matureDbh) else 0)
-        if (writeLasFiles) {
+        if (writeLasFiles && writeClassifiedLas) {
           # Stem classes on the cloud for the file only: the classification is put back for the fuel steps below
           classes0 <- las_norm@data$Classification
           p <- stemInv$points
