@@ -218,9 +218,13 @@ which writes no LAS files.
 | Grid with tracing | 14.0 (11.5-21.9) | 643 / 707 |
 | of which: read PTX / trace / grid | 1.2 / 12.5 / 0.5 | |
 
-- **The point features would stay.** The fine fuel, 1-10 hr and 100-1000 hr layers use them. Putting the grid in place of
-  the shrub search swaps about 1.2 s for 1.3 s. Those fuel layers also leave out the current step's shrub points, so they
-  would need a new rule, whose cost is not included.
+- **Correction (2026-12-02):** these runs started a fresh process for each method, so every time includes loading what the
+  method uses for the first time. In the pipeline, where that is already loaded, the shrub search (surface, tree tops,
+  Silva2016, table and raster) takes about 0.3 s, not 1.2 s ([performance.md](performance.md#time-by-step-in-the-20-pipeline-2026-12-02)),
+  and the grid takes about 0.6 s (0.3-1.1 s, from `shrub_grid_compare.R`, which runs many scans in one process). So the grid
+  would add roughly 0.3 s, not swap one cost for another. The extra memory figures above are likewise not corrected.
+- **The point features would stay.** The fine fuel, 1-10 hr and 100-1000 hr layers use them. Those fuel layers also leave
+  out the current step's shrub points, so they would need a new rule, whose cost is not included.
 - **Tracing** would add about a third to the run time. The tracer uses one thread and reads the PTX a second time. Sharing the
   pipeline's existing PTX read or using more threads was not tried.
 - **Memory** is the method's peak above what the process held once its inputs were loaded. Whether tracing would raise the

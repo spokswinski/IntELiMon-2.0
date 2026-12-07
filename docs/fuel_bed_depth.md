@@ -1,6 +1,6 @@
 # Fuel bed depth (2026-11-12)
 
-`fuel_bed_depth()` in `R/fuel_bed.R` measures fuel bed depth from the point cloud. It is new in 2.0. Production 1.2.1 has no such metric: it predicts fuel bed depth with ten site models (`MFBDmod_*`) fitted to other metrics. The function is not yet connected to a 2.0 pipeline.
+`fuel_bed_depth()` in `R/fuel_bed.R` measures fuel bed depth from the point cloud. It is new in 2.0. Production 1.2.1 has no such metric: it predicts fuel bed depth with ten site models (`MFBDmod_*`) fitted to other metrics. The 2.0 pipeline script runs it and adds the four `fbd_*` columns to the metrics file, with the cap set by `fuelBedCap` (default 2 m) and the stems of the plain TreeLS inventory left out.
 
 ## Method
 
@@ -57,7 +57,7 @@ Same 27 plots, changing one setting at a time:
 - **Cap:** 1 m scores slightly better overall but cannot reach the deep plots: at AZCNF its correlation falls to 0.47, against 0.80 with 2 m, because one plot's field depth is 137 cm.
 - **Percentile:** the 75th percentile and the mean track the field values at least as well in rank (r 0.78-0.80) but read 21-27 cm low. The 90th percentile is the one whose values need no correction.
 - **Stems:** removing 50 cm around each stem is worth about 2 cm.
-- **Tree removal with arbor,** tested earlier on labelled points with the adaptive noise filter, gave 16.6 cm. That is about 3 cm better than this version, at the cost of a dependency the package does not have.
+- **Tree removal with arbor,** tested earlier on labelled points with the adaptive noise filter, gave 16.6 cm. That is about 3 cm better than this version. It needed arbor, which the package did not include at the time. arbor's steps have since been ported into the package, and this comparison has not been rerun.
 
 ## Limits
 
