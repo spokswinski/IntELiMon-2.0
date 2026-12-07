@@ -115,6 +115,9 @@
   threads <- parallel::detectCores()  # Threads for the IntELiMon steps. Use fewer on a shared computer
   stemInventory <- TRUE   # TRUE: also run arbor and write the combined stem map (about 20 s and 1.5 GB
   # more per scan, docs/stem_inventory.md). FALSE: only the 1.2.1 and span rule stem columns
+  backgroundArbor <- TRUE # TRUE: run arbor in a second R process while the first does the CSF ground, DTM and spherical voxel
+  # steps, which saves most of arbor's time (needs the callr package and about 1.5 GB more memory at the same time).
+  # FALSE: arbor runs on its own, after the DTM
   skipFinished <- FALSE   # TRUE: skip scans whose metrics file already exists in outDir, to resume an interrupted run
   writeLasFiles <- TRUE   # Write the point cloud of each scan (about 200 MB), and with stemInventory the stem LAS (about 250 MB)
   writeVoxels <- FALSE    # Write the spherical voxel grid of each scan (about 35 MB)
@@ -129,6 +132,7 @@
   missingPackages <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
   if (length(missingPackages) > 0) stop("required packages are not installed: ", paste(missingPackages, collapse = ", "))
   stopifnot(noiseFilter %in% c("fixed", "adaptive"))
+  backgroundArbor <- backgroundArbor && stemInventory && requireNamespace("callr", quietly = TRUE)
 
   library(dplyr) # required
   library(data.table) # required
@@ -546,6 +550,9 @@ for (file in files)
     {
       # Convert PTX to LAS and clip to radius
       ptxToLas(file.path(inDir, file), tempPath, lhead, clipRadius)
+      # arbor reads only this LAS, so it can start now and run beside the steps that follow
+      arborJob <- NULL
+      if (backgroundArbor) arborJob <- callr::r_bg(function(f) IntELiMon::tls_arbor_trees(f), args = list(tempPath))
 
       # Classify and normalize point cloud
 
@@ -560,7 +567,7 @@ for (file in files)
       invisible(gc())
 
       # arbor's trees from the same cloud, while little else is held. Only its points and trees are kept
-      if (stemInventory) arborScan <- tls_arbor_trees(tempPath)
+      if (stemInventory && !backgroundArbor) arborScan <- tls_arbor_trees(tempPath)
       invisible(gc())
 
       # Count pulses and returns of the spherical voxels from the PTX file, and calculate the 1.2.1 spherical metrics. These
@@ -586,8 +593,13 @@ for (file in files)
       # Remove noise points, then normalize heights
       lasCls <- nn_filter(lasCls, d = 0.05, n = 2, adaptive = (noiseFilter == "adaptive"), threads = threads)
       if (stemInventory) {
+        if (backgroundArbor) {
+          arborJob$wait()
+          arborScan <- arborJob$get_result()
+          arborJob <- NULL
+        }
         # arbor's tree id goes in PointSourceID and its wood flag in UserData, which nothing else here reads
-        arborLabels <- tls_arbor_labels(lasCls, arborScan$points)
+        arborLabels <- tls_arbor_labels(lasCls, arborScan$points, threads = threads)
         lasCls@data$PointSourceID <- arborLabels$tree
         lasCls@data$UserData <- as.integer(arborLabels$wood)
         rm(arborLabels)
@@ -896,6 +908,7 @@ for (file in files)
     error = function(e) e)
 
   if (inherits(failure, "error")) {
+    if (exists("arborJob", inherits = FALSE) && !is.null(arborJob)) arborJob$kill()
     message(filename, ": FAILED, ", conditionMessage(failure))
     logScan(filename, "failed", difftime(Sys.time(), scanStart, units = "secs"), conditionMessage(failure))
     nFailed <- nFailed + 1L

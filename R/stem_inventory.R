@@ -40,14 +40,15 @@ tls_arbor_trees <- function(file, params = tls_arbor_params(), qsm = TRUE) {
 #' @param las A lidR LAS object, in the same coordinates as `arbor_points`.
 #' @param arbor_points The `points` of [tls_arbor_trees()].
 #' @param tol A point takes arbor's label only when the nearest arbor point is this close, in metres.
+#' @param threads Threads for the search.
 #' @return A list of two vectors, one value per point of `las`: `tree`, arbor's tree id (0 for none), and `wood`, `TRUE` where
 #'   the point is arbor wood.
 #' @export
-tls_arbor_labels <- function(las, arbor_points, tol = 0.05) {
+tls_arbor_labels <- function(las, arbor_points, tol = 0.05, threads = 1L) {
   d <- las@data
-  nearest <- nabor::knn(cbind(arbor_points$X, arbor_points$Y, arbor_points$Z), cbind(d$X, d$Y, d$Z), k = 1)
-  hit <- as.vector(nearest$nn.idx)
-  close <- as.vector(nearest$nn.dists) <= tol
+  nearest <- .tls_nearest(arbor_points$X, arbor_points$Y, arbor_points$Z, d$X, d$Y, d$Z, threads)
+  hit <- nearest$idx
+  close <- nearest$dist <= tol
   list(tree = data.table::fifelse(close, arbor_points$treeID[hit], 0L), wood = close & arbor_points$foliage[hit] == 0L)
 }
 

@@ -1624,6 +1624,46 @@ void tls_point_metrics_knn(NumericVector X, NumericVector Y, NumericVector Z, in
   delete tree;
 }
 
+// Nearest reference point of each query point, as nabor::knn(ref, query, k = 1): the same libnabo search (KDTREE_LINEAR_HEAP, which
+// nabor uses for k below 30), with each thread querying its own block. Returns the 1-based index and the distance.
+// [[Rcpp::export(.tls_nearest)]]
+List tls_nearest(NumericVector RX, NumericVector RY, NumericVector RZ, NumericVector QX, NumericVector QY, NumericVector QZ,
+                 int threads = 1, int block = 8192){
+  const Eigen::Index nr = RX.size(), nq = QX.size();
+  IntegerVector idx(nq);
+  NumericVector dist(nq);
+  if(nr == 0){
+    std::fill(idx.begin(), idx.end(), NA_INTEGER);
+    std::fill(dist.begin(), dist.end(), R_PosInf);
+    return List::create(Named("idx") = idx, Named("dist") = dist);
+  }
+  Eigen::MatrixXd cloud(3, nr);
+  for(Eigen::Index i = 0; i < nr; ++i){ cloud(0, i) = RX[i]; cloud(1, i) = RY[i]; cloud(2, i) = RZ[i]; }
+  Nabo::NNSearchD* tree = Nabo::NNSearchD::create(cloud, 3, Nabo::NNSearchD::KDTREE_LINEAR_HEAP);
+  int* pidx = idx.begin();
+  double* pdist = dist.begin();
+  const double* qx = QX.begin(); const double* qy = QY.begin(); const double* qz = QZ.begin();
+  Eigen::Index nblocks = (nq + block - 1) / block;
+  #ifdef _OPENMP
+  #pragma omp parallel for schedule(dynamic, 1) num_threads(threads)
+  #endif
+  for(Eigen::Index b = 0; b < nblocks; ++b){
+    Eigen::Index start = b * block, len = std::min<Eigen::Index>(block, nq - start);
+    Eigen::MatrixXd q(3, len);
+    for(Eigen::Index r = 0; r < len; ++r){ q(0, r) = qx[start + r]; q(1, r) = qy[start + r]; q(2, r) = qz[start + r]; }
+    Eigen::MatrixXi indices(1, len);
+    Eigen::MatrixXd dists2(1, len);
+    tree->knn(q, indices, dists2, 1, 0, Nabo::NNSearchD::SORT_RESULTS | Nabo::NNSearchD::ALLOW_SELF_MATCH,
+              std::numeric_limits<double>::infinity());
+    for(Eigen::Index r = 0; r < len; ++r){
+      pidx[start + r] = indices(0, r) + 1;
+      pdist[start + r] = std::sqrt(dists2(0, r));
+    }
+  }
+  delete tree;
+  return List::create(Named("idx") = idx, Named("dist") = dist);
+}
+
 // Voxel thinning as TreeLS voxelFilter, reading the coordinate columns directly instead of copying them
 // [[Rcpp::export(.tls_thin_xyz)]]
 LogicalVector tls_thin_xyz(NumericVector X, NumericVector Y, NumericVector Z, double voxel_spacing){

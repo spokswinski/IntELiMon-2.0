@@ -113,6 +113,10 @@ ptx_counts_cpp <- function(path, agg_factor, bin_res, n_bins) {
     invisible(.Call(`_IntELiMon_tls_point_metrics_knn`, X, Y, Z, k, which, out, threads, block))
 }
 
+.tls_nearest <- function(RX, RY, RZ, QX, QY, QZ, threads = 1L, block = 8192L) {
+    .Call(`_IntELiMon_tls_nearest`, RX, RY, RZ, QX, QY, QZ, threads, block)
+}
+
 .tls_thin_xyz <- function(X, Y, Z, voxel_spacing) {
     .Call(`_IntELiMon_tls_thin_xyz`, X, Y, Z, voxel_spacing)
 }

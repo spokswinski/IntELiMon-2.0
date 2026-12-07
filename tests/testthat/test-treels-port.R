@@ -308,3 +308,19 @@ test_that("the ported arbor steps find trees in a synthetic scan", {
   expect_equal(q$x, c(-2, 3), tolerance = 0.02)
   expect_true(all(q$H > 7 & q$H < 8.05)) # the model stops a little below the top of the stem
 })
+
+test_that("the threaded nearest point search gives nabor's index and distance", {
+  set.seed(3)
+  ref <- matrix(stats::runif(9000, -10, 10), ncol = 3)
+  # Rounded coordinates make some points equally far, to compare the choice between them too
+  qry <- round(matrix(stats::runif(60000, -10, 10), ncol = 3), 1)
+  ref <- round(ref, 1)
+  expected <- nabor::knn(ref, qry, k = 1)
+  for (threads in c(1L, 4L)) {
+    got <- IntELiMon:::.tls_nearest(ref[, 1], ref[, 2], ref[, 3], qry[, 1], qry[, 2], qry[, 3], threads, 1000L)
+    expect_identical(got$idx, as.vector(expected$nn.idx))
+    expect_equal(got$dist, as.vector(expected$nn.dists))
+  }
+  none <- IntELiMon:::.tls_nearest(numeric(0), numeric(0), numeric(0), 1, 2, 3)
+  expect_true(is.na(none$idx))
+})

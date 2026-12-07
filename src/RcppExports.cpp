@@ -371,6 +371,24 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// tls_nearest
+List tls_nearest(NumericVector RX, NumericVector RY, NumericVector RZ, NumericVector QX, NumericVector QY, NumericVector QZ, int threads, int block);
+RcppExport SEXP _IntELiMon_tls_nearest(SEXP RXSEXP, SEXP RYSEXP, SEXP RZSEXP, SEXP QXSEXP, SEXP QYSEXP, SEXP QZSEXP, SEXP threadsSEXP, SEXP blockSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type RX(RXSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type RY(RYSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type RZ(RZSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type QX(QXSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type QY(QYSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type QZ(QZSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    Rcpp::traits::input_parameter< int >::type block(blockSEXP);
+    rcpp_result_gen = Rcpp::wrap(tls_nearest(RX, RY, RZ, QX, QY, QZ, threads, block));
+    return rcpp_result_gen;
+END_RCPP
+}
 // tls_thin_xyz
 LogicalVector tls_thin_xyz(NumericVector X, NumericVector Y, NumericVector Z, double voxel_spacing);
 RcppExport SEXP _IntELiMon_tls_thin_xyz(SEXP XSEXP, SEXP YSEXP, SEXP ZSEXP, SEXP voxel_spacingSEXP) {
@@ -432,6 +450,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_IntELiMon_tls_cluster_groups", (DL_FUNC) &_IntELiMon_tls_cluster_groups, 3},
     {"_IntELiMon_tls_point_metrics_fill", (DL_FUNC) &_IntELiMon_tls_point_metrics_fill, 8},
     {"_IntELiMon_tls_point_metrics_knn", (DL_FUNC) &_IntELiMon_tls_point_metrics_knn, 8},
+    {"_IntELiMon_tls_nearest", (DL_FUNC) &_IntELiMon_tls_nearest, 8},
     {"_IntELiMon_tls_thin_xyz", (DL_FUNC) &_IntELiMon_tls_thin_xyz, 4},
     {"_IntELiMon_nn_within_keep", (DL_FUNC) &_IntELiMon_nn_within_keep, 7},
     {NULL, NULL, 0}
