@@ -115,6 +115,9 @@
   threads <- parallel::detectCores()  # Threads for the IntELiMon steps. Use fewer on a shared computer
   stemInventory <- TRUE   # TRUE: also run arbor and write the combined stem map (about 20 s and 1.5 GB
   # more per scan, docs/stem_inventory.md). FALSE: only the 1.2.1 and span rule stem columns
+  refitDbh <- FALSE       # TRUE: refit the diameter of every stem from the points around it (a trimmed circle in 0.2 m slices from 1 to
+  # 2.6 m, read at 1.3 m), drop mature stems that do not fit a clean circle and add tall, clean ones (about 0.3 s per scan, little
+  # memory; docs/stem_refit.md). Needs stemInventory. FALSE: the TreeLS and arbor diameters as they are
   backgroundArbor <- FALSE # TRUE: run arbor in a second R process while the first does the CSF ground, DTM and spherical voxel
   # steps, which saves 16-21% of a scan's time when cores are free (needs the callr package and about 1.5 GB more memory at the
   # same time). It gains nothing when several scans already run side by side on all the cores. FALSE: arbor runs on its own,
@@ -709,6 +712,12 @@ for (file in files)
       if (stemInventory) {
         stemInv <- tls_stem_inventory(las_norm, inv_span, arborScan$trees, seed = seed)
         stemMap <- stemInv$stems
+        if (refitDbh) {
+          # Only the points between 1 and 2.6 m, thinned to 1.5 cm, are kept for the fits
+          refitLas <- tls_voxel_sample(filter_poi(las_norm, Z >= 1, Z <= 2.6), 0.015)
+          stemMap <- tls_refit_dbh(tls_stem_refit(refitLas, stemMap))
+          rm(refitLas)
+        }
       } else {
         stemMap <- tls_combine_stems(inv_span, NULL,
           data.frame(treeID = integer(), x = numeric(), y = numeric(), H = numeric(), dbh_cm = numeric()))

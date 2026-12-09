@@ -224,7 +224,8 @@ tls_stem_inventory <- function(las, inv_tls, arbor_trees, seed = 1L, ...) {
 #'
 #' Writes the stems of [tls_combine_stems()] with the fields of the 1.2.1 inventory table (`TreeID`, `X`, `Y`, `Radius`, `Error`,
 #' `H`, `h_radius`, `DBH`, `BasalA`; `DBH` in inches and `BasalA` in square feet, as in 1.2.1) followed by `Class`, `Source`,
-#' `Counts_in` and `Flag`. A stem of 10 cm or more is a tree: its diameter is the guarded one of the combined list, and it feeds
+#' `Counts_in` and `Flag`, and `Fit_DBH_cm`, `Fit_sd_cm` and `Fit_slices` when the stems were refit
+#' ([tls_stem_refit()]). A stem of 10 cm or more is a tree: its diameter is the guarded one of the combined list, and it feeds
 #' the basal area and the stem count (`Counts_in` is `BA;TPA`). Any other stem is a sapling: it has a position and a height
 #' only, and its diameter fields are `NA` so that it cannot enter a basal area or a mean diameter (`Counts_in` is `density`).
 #'
@@ -236,10 +237,14 @@ tls_inventory_table <- function(stems, bh = 1.3) {
   tree <- stems$Mature == "Y"
   radius <- ifelse(tree, stems$DBH_cm / 200, NA_real_)
   dbh <- radius * 39.37 * 2
-  data.frame(
+  out <- data.frame(
     TreeID = stems$StemID, X = stems$X, Y = stems$Y, Radius = radius, Error = ifelse(tree, stems$Error, NA_real_),
     H = stems$H_m, h_radius = ifelse(tree, bh, NA_real_), DBH = dbh, BasalA = (dbh * dbh) * 0.005454,
     Class = ifelse(tree, "tree", "sapling"), Source = stems$Source, Counts_in = ifelse(tree, "BA;TPA", "density"),
     Flag = stems$Flag, stringsAsFactors = FALSE
   )
+  # the refit of every stem ([tls_stem_refit()]), for saplings too, after the 1.2.1 fields
+  fit <- intersect(c("Fit_DBH_cm", "Fit_sd_cm", "Fit_slices"), names(stems))
+  if (length(fit)) out <- cbind(out, as.data.frame(stems)[, fit, drop = FALSE])
+  out
 }
