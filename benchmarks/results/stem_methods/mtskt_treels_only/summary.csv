@@ -1,0 +1,7 @@
+radius,plots,n_plots,field,matched,recall,found_only_as_sapling,pipeline_trees,extra,extra_arbor_only,extra_under_20cm,extra_20cm_up,precision,dbh_bias,dbh_mae,dbh_medae,within_2_5cm,over_10cm,height_mae,height_bias,ba_field,ba_pipeline,ba_mae,ba_bias,recall_0_5m,chance_recall_mean,chance_recall_max
+11.4,all plots,18,141,100,0.709,1,165,65,0,11,54,0.606,-0.927,5.381,3.479,0.35,12,2.79,-0.158,21.527,22.457,6.047,0.93,0.532,0.068,0.085
+11.4,without weak alignments,10,85,71,0.835,0,105,34,0,8,26,0.676,-1.267,5.854,3.61,0.366,10,2.702,-0.081,22.727,25.628,4.998,2.9,,,
+11.4,turned by the pipeline's own stems (optimistic),18,141,110,0.78,1,165,55,0,11,44,0.667,-1.215,5.472,3.503,0.345,13,2.766,-0.196,21.527,22.457,6.047,0.93,,,
+10.0,all plots,18,136,98,0.721,1,145,48,0,9,39,0.671,-0.885,5.368,3.479,0.357,12,2.828,-0.18,26.836,26.239,5.589,-0.597,0.544,0.071,0.088
+10.0,without weak alignments,10,83,70,0.843,0,94,25,0,6,19,0.737,-1.329,5.893,3.72,0.371,10,2.72,-0.103,29.142,30.296,5.088,1.154,,,
+10.0,turned by the pipeline's own stems (optimistic),18,136,106,0.779,1,145,40,0,9,31,0.726,-1.346,5.424,3.479,0.358,13,2.793,-0.28,26.836,26.239,5.589,-0.597,,,
